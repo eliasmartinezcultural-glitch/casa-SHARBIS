@@ -4,8 +4,8 @@ module.exports = async function handler(req, res) {
   if (!setCors(req, res)) return reject(res, 403, "Origen no autorizado.");
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return reject(res, 405, "Método no permitido.");
-  if (!authorized(req)) return reject(res, 401, "Acceso privado no autorizado.");
   if (!allowRequest(req, res, "voice", 12)) return reject(res, 429, "Límite temporal de voz alcanzado. Esperá un minuto.");
+  if (!authorized(req)) return reject(res, 401, "Acceso privado no autorizado.");
 
   const apiKey = process.env.ELEVENLABS_API_KEY;
   const voiceId = process.env.ELEVENLABS_VOICE_ID;
