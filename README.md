@@ -36,7 +36,13 @@ GitHub Pages no ejecuta funciones de servidor. Para activar estas rutas hay que 
 - `config/modules.json`: módulos y estado.
 - `config/dialogues.json`: reglas de diálogo.
 - `config/integrations.json`: catálogo de integraciones, permisos y costos.
+- `config/permissions.json`: matriz de permisos y niveles de riesgo R0–R4.
+- `config/capabilities.json`: inventario de capacidades con estados reales.
+- `docs/OPERATING-MODEL.md`: reglas operativas, privacidad y etapas de desarrollo.
 - `config/sources.json`: catálogo de fuentes.
+
+## Gobierno y permisos
+SHARBIS opera por defecto en modo de solo lectura. Las acciones se clasifican por riesgo: consultas, acciones públicas, acceso a datos privados, acciones con consecuencias y acciones destructivas. El envío/publicación/compra exige vista previa y aprobación; las acciones destructivas quedan denegadas por defecto. Consultar `config/permissions.json` y `docs/OPERATING-MODEL.md`.
 
 ## Límites actuales
 La escucha de voz depende del navegador y no es una escucha permanente del sistema operativo. El control de archivos, aplicaciones y comandos locales requiere un agente de escritorio futuro.
