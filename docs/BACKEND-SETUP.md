@@ -6,6 +6,7 @@ Este repositorio conserva GitHub Pages como interfaz pública. Las rutas `api/` 
 
 - `api/health.js`: estado de los servicios, sin exponer credenciales.
 - `api/voice.js`: texto a voz con ElevenLabs.
+- `api/voices.js`: lista autenticada de voces en español de la cuenta, sin exponer la API key.
 - `api/chat.js`: conversación e investigación web mediante OpenAI Responses API.
 - `lib/server-security.js`: CORS de origen único, autenticación por token, límites básicos de frecuencia.
 - `vercel.json`: configuración de funciones.
