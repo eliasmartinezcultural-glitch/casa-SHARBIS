@@ -16,7 +16,7 @@ El audio para detectar la palabra de activación se procesa localmente con Vosk;
 
 ## Instalación
 
-1. Instalá Python 3.11 o superior para Windows.
+1. Instalá Python 3.11 para Windows.
 2. Instalá Ollama desde https://ollama.com/download.
 3. Abrí PowerShell en la carpeta del proyecto.
 4. Si Windows bloquea la ejecución de scripts en esta sesión, ejecutá:
@@ -39,7 +39,7 @@ El audio para detectar la palabra de activación se procesa localmente con Vosk;
 
 7. Iniciá SHARBIS con doble clic en `iniciar_sharbis.bat`.
 
-El instalador descarga el modelo pequeño de reconocimiento de voz en español de Vosk (aproximadamente 39 MB) y las dependencias Python.
+El instalador descarga el modelo pequeño de reconocimiento de voz en español de Vosk (aproximadamente 39 MB) y las dependencias Python. El modelo está publicado en el catálogo oficial de Vosk: https://alphacephei.com/vosk/models
 
 ## Cómo hablarle
 
