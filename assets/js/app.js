@@ -1,0 +1,102 @@
+const $ = (id) => document.getElementById(id);
+const state = { listening:false, waitingForCommand:false, recognition:null, voices:[], selectedVoice:null, rate:1, speechEnabled:true, wakeEnabled:true, restarting:false };
+
+function addMessage(who, text, link=null) {
+  const row=document.createElement("article"); row.className="message "+(who==="Vos"?"user":"assistant");
+  const avatar=document.createElement("div"); avatar.className="avatar"; avatar.textContent=who==="Vos"?"E":"S";
+  const body=document.createElement("div"); const name=document.createElement("span"); name.className="message-name"; name.textContent=who.toUpperCase()+" ";
+  const stamp=document.createElement("small"); stamp.textContent=new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}); name.append(stamp);
+  const p=document.createElement("p"); p.textContent=text; body.append(name,p);
+  if(link){const a=document.createElement("a");a.href=link;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Abrir enlace";p.append(document.createTextNode(" "),a);}
+  row.append(avatar,body); $("messages").append(row); $("messages").scrollTop=$("messages").scrollHeight;
+}
+function normalize(s){return s.toLocaleLowerCase("es-AR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[¿?¡!.,;:]/g," ").replace(/\s+/g," ").trim();}
+function speak(text){
+  if(!state.speechEnabled || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang="es-AR";u.rate=state.rate;
+  if(state.selectedVoice)u.voice=state.selectedVoice;
+  window.speechSynthesis.speak(u);
+}
+function reply(text,link=null){addMessage("SHARBIS",text,link);speak(text);}
+function openUrl(url){window.open(url,"_blank","noopener,noreferrer");}
+async function wikipedia(query){
+  const url="https://es.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=1&prop=extracts&exintro&explaintext&exsentences=3&format=json&origin=*&gsrsearch="+encodeURIComponent(query);
+  const response=await fetch(url);if(!response.ok)throw new Error("Wikipedia no respondió");
+  const data=await response.json();const page=Object.values(data.query?.pages||{})[0];
+  return page?.extract?{text:page.extract,url:"https://es.wikipedia.org/?curid="+page.pageid}:null;
+}
+async function handleCommand(raw,fromVoice=false){
+  if(!raw.trim())return;
+  addMessage("Vos",raw);
+  const q=normalize(raw).replace(/^sharbis\s*/,"").trim();
+  if(!q){reply("Te escucho. ¿Qué necesitás?");return;}
+  if(/^(hola|buen dia|buenas tardes|buenas noches)$/.test(q)){reply("Hola. Estoy conectado y listo para ayudarte.");return;}
+  if(q.includes("que hora")){reply("Son las "+new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}));return;}
+  if(q.includes("fecha")||q.includes("que dia")){reply("Hoy es "+new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}));return;}
+  if(/(abr[ií]|abre|abrime)\s+(youtube|you tube)/.test(q)){reply("Abriendo YouTube.");openUrl("https://www.youtube.com");return;}
+  if(/(abr[ií]|abre|abrime)\s+google/.test(q)){reply("Abriendo Google.");openUrl("https://www.google.com");return;}
+  if(/(abr[ií]|abre|abrime)\s+chatgpt/.test(q)){reply("Abriendo ChatGPT en una pestaña nueva. Esta página todavía no está conectada a una cuenta de inteligencia artificial.");openUrl("https://chatgpt.com");return;}
+  const search=q.match(/(?:busca|buscame|buscar)\s+(?:en\s+)?(youtube|you tube|google)\s+(.+)/);
+  if(search){const engine=search[1].startsWith("you")?"youtube":"google";const term=search[2];const url=engine==="youtube"?"https://www.youtube.com/results?search_query=":"https://www.google.com/search?q=";reply("Buscando "+term+" en "+engine+".");openUrl(url+encodeURIComponent(term));return;}
+  if(q.startsWith("busca ")||q.startsWith("buscar ")){const term=q.replace(/^buscar?\s+/,"");reply("Voy a buscar "+term+" en Google.");openUrl("https://www.google.com/search?q="+encodeURIComponent(term));return;}
+  const lookup=q.replace(/^(quien es|quien fue|que es|que significa|explicame|explica|investiga|informame sobre)\s+/,"").trim();
+  if(lookup && (q.startsWith("quien es")||q.startsWith("quien fue")||q.startsWith("que es")||q.startsWith("que significa")||q.startsWith("explicame")||q.startsWith("explica"))){
+    reply("Estoy consultando una fuente de conocimiento online...");
+    try{const result=await wikipedia(lookup);if(result){reply("Según Wikipedia: "+result.text,result.url);}else{reply("No encontré una entrada clara. Puedo abrir una búsqueda web para ampliar.");openUrl("https://www.google.com/search?q="+encodeURIComponent(lookup));}}catch{reply("No pude consultar Wikipedia ahora. Te abro una búsqueda web.");openUrl("https://www.google.com/search?q="+encodeURIComponent(lookup));}return;
+  }
+  if(q.includes("clima")||q.includes("tiempo")){reply("Para consultar el pronóstico actualizado, abro el buscador con tu consulta.");openUrl("https://www.google.com/search?q="+encodeURIComponent(q+" clima"));return;}
+  if(q.includes("noticias")){reply("Abro una búsqueda de noticias actualizadas.");openUrl("https://news.google.com/search?q="+encodeURIComponent(q));return;}
+  reply("Puedo ejecutar órdenes web y consultar Wikipedia, pero todavía no tengo conectado un motor de inteligencia artificial conversacional. Para responder con razonamiento abierto necesitamos integrar un proveedor de IA con una conexión segura. Por ahora puedo buscar tu consulta en Google.", "https://www.google.com/search?q="+encodeURIComponent(raw));
+  openUrl("https://www.google.com/search?q="+encodeURIComponent(raw));
+}
+function populateVoices(){
+  if(!("speechSynthesis" in window))return;
+  state.voices=window.speechSynthesis.getVoices();
+  const select=$("voiceSelect");select.innerHTML="";
+  const spanish=state.voices.filter(v=>v.lang.toLowerCase().startsWith("es"));
+  const list=spanish.length?spanish:state.voices;
+  if(!list.length){select.add(new Option("Voces del navegador no disponibles",""));$("speechService").textContent="No se detectaron voces";return;}
+  list.forEach((v)=>select.add(new Option(v.name+" · "+v.lang,v.voiceURI)));
+  const preferred=list.find(v=>v.lang.toLowerCase()==="es-ar")||list.find(v=>v.lang.toLowerCase().startsWith("es"))||list[0];
+  select.value=preferred.voiceURI;state.selectedVoice=preferred;
+  $("speechService").textContent=spanish.length+" voz/ voces en español disponibles";
+}
+function setListening(on){
+  state.listening=on;$("startButton").disabled=on;$("stopButton").disabled=!on;
+  $("listenState").textContent=on?"ESCUCHA ACTIVA":"MICRÓFONO EN ESPERA";
+  $("listenHint").textContent=on?"Decí “Sharbis” y luego tu orden.":"Activá el micrófono para iniciar la escucha por nombre.";
+  document.querySelector(".console").classList.toggle("listening",on);
+  $("voiceIndicator").classList.toggle("good",on);
+  $("systemStatus").textContent=on?"ESCUCHA ACTIVA":"SISTEMA DISPONIBLE";
+}
+function startListening(){
+  const API=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!API){reply("Este navegador no ofrece reconocimiento de voz compatible. Probá con Chrome o Edge actualizado.");return;}
+  if(state.listening)return;
+  const rec=new API();state.recognition=rec;rec.lang="es-AR";rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=1;
+  rec.onstart=()=>setListening(true);
+  rec.onresult=(event)=>{for(let i=event.resultIndex;i<event.results.length;i++){if(!event.results[i].isFinal)continue;const said=event.results[i][0].transcript.trim();const clean=normalize(said);if(!clean)continue;
+    if(!state.wakeEnabled){handleCommand(said,true);continue;}
+    const wake=clean.match(/\b(sharbis|sharvis|charbis|charvis|jarvis)\b/);
+    if(wake){const rest=clean.slice(wake.index+wake[0].length).trim();state.waitingForCommand=true;if(rest){state.waitingForCommand=false;handleCommand(rest,true);}else{reply("Te escucho.");}}
+    else if(state.waitingForCommand){state.waitingForCommand=false;handleCommand(said,true);}
+  }};
+  rec.onerror=(event)=>{if(event.error==="not-allowed"||event.error==="service-not-allowed"){setListening(false);reply("El navegador no permitió usar el micrófono. Revisá los permisos del sitio.");}else if(event.error!=="no-speech"&&event.error!=="aborted"){addMessage("SHARBIS","Aviso del reconocimiento de voz: "+event.error);}};
+  rec.onend=()=>{if(state.listening){state.restarting=true;setTimeout(()=>{if(state.listening){try{rec.start();}catch{setListening(false);}}},700);}else{setListening(false);}};
+  try{rec.start();}catch(e){reply("No pude iniciar el micrófono. Revisá los permisos y volvé a intentar.");}
+}
+function stopListening(){setListening(false);state.waitingForCommand=false;if(state.recognition){state.recognition.onend=null;state.recognition.stop();state.recognition=null;}if("speechSynthesis"in window)window.speechSynthesis.cancel();}
+$("startButton").addEventListener("click",startListening);$("listenButton").addEventListener("click",()=>state.listening?stopListening():startListening());$("stopButton").addEventListener("click",stopListening);
+$("chatForm").addEventListener("submit",e=>{e.preventDefault();const v=$("chatInput").value.trim();if(v){handleCommand(v);$("chatInput").value="";}});
+$("clearChat").addEventListener("click",()=>{$("messages").innerHTML="";addMessage("SHARBIS","Conversación limpiada. Estoy listo.");});
+document.querySelectorAll("[data-command]").forEach(b=>b.addEventListener("click",()=>handleCommand(b.dataset.command)));
+$("settingsToggle").addEventListener("click",()=>$("settingsPanel").hidden=!$("settingsPanel").hidden);$("closeSettings").addEventListener("click",()=>$("settingsPanel").hidden=true);
+$("voiceSelect").addEventListener("change",()=>{state.selectedVoice=state.voices.find(v=>v.voiceURI===$("voiceSelect").value)||null;});
+$("rateRange").addEventListener("input",e=>{state.rate=Number(e.target.value);$("rateValue").value=state.rate.toFixed(2)+"×";});
+$("speechEnabled").addEventListener("change",e=>state.speechEnabled=e.target.checked);
+$("wakeEnabled").addEventListener("change",e=>{state.wakeEnabled=e.target.checked;state.waitingForCommand=false;});
+if("speechSynthesis"in window){populateVoices();window.speechSynthesis.onvoiceschanged=populateVoices;}
+const recognitionSupported=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+$("voiceService").textContent=recognitionSupported?"Reconocimiento disponible en este navegador":"No compatible: usá Chrome o Edge";
+if(!recognitionSupported)$("voiceIndicator").classList.remove("good");
