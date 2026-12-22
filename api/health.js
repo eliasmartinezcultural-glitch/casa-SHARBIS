@@ -10,6 +10,7 @@ module.exports = function handler(req, res) {
     service: "SHARBIS secure gateway",
     status: "online",
     voice: Boolean(process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID),
+    voiceLibrary: Boolean(process.env.ELEVENLABS_API_KEY),
     conversation: Boolean(process.env.OPENAI_API_KEY),
     privacy: { serverConversationStorage: false, browserPersistentMemory: false }
   });
