@@ -85,6 +85,13 @@
           "type": "organismo oficial",
           "trust": "primaria",
           "use": "Alertas y pronósticos oficiales."
+        },
+        {
+          "name": "Open-Meteo",
+          "url": "https://open-meteo.com/en/docs",
+          "type": "servicio meteorológico basado en modelos",
+          "trust": "secundaria",
+          "use": "Condiciones y pronósticos por localidad; no reemplaza alertas oficiales del SMN."
         }
       ]
     },
