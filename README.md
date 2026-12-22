@@ -14,6 +14,7 @@ SHARBIS se desarrolla en etapas. La interfaz pública funciona desde un navegado
 - `api/voice.js`: ElevenLabs Text-to-Speech.
 - `api/chat.js`: OpenAI Responses API con herramienta de búsqueda web.
 - `api/health.js`: comprobación de servicios sin exponer secretos.
+- `api/weather.js`: consulta meteorológica por localidad mediante Open-Meteo.
 - `lib/server-security.js`: autenticación, CORS de origen único y límites básicos de frecuencia.
 - `vercel.json`: configuración de funciones.
 
@@ -33,6 +34,7 @@ GitHub Pages no ejecuta funciones de servidor. Para activar estas rutas hay que 
 - `docs/SECURITY-AND-PERMISSIONS.md`: permisos y seguridad.
 - `config/modules.json`: módulos y estado.
 - `config/dialogues.json`: reglas de diálogo.
+- `config/integrations.json`: catálogo de integraciones, permisos y costos.
 - `config/sources.json`: catálogo de fuentes.
 
 ## Límites actuales
