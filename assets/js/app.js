@@ -36,6 +36,8 @@ async function speak(text){
       await audio.play();
       return;
     }catch{
+      if(state.remoteAudio){state.remoteAudio.pause();state.remoteAudio=null;}
+      if(state.remoteAudioUrl){URL.revokeObjectURL(state.remoteAudioUrl);state.remoteAudioUrl=null;}
       addMessage("SHARBIS","No pude generar audio con ElevenLabs. Voy a intentar con la voz disponible en el navegador.");
     }
   }
@@ -164,8 +166,9 @@ $("clearChat").addEventListener("click",()=>{state.chatHistory=[];$("messages").
 document.querySelectorAll("[data-command]").forEach(b=>b.addEventListener("click",()=>handleCommand(b.dataset.command)));
 $("settingsToggle").addEventListener("click",()=>$("settingsPanel").hidden=!$("settingsPanel").hidden);$("closeSettings").addEventListener("click",()=>$("settingsPanel").hidden=true);
 $("connectBackend").addEventListener("click",connectBackend);
+$("disconnectBackend").addEventListener("click",()=>{sessionStorage.removeItem("sharbis_access_token");$("backendToken").value="";$("backendStatus").textContent="Código privado eliminado de esta sesión.";});
 const savedBackendUrl=localStorage.getItem("sharbis_backend_url");if(savedBackendUrl)$("backendUrl").value=savedBackendUrl;
-if(sessionStorage.getItem("sharbis_access_token"))$("backendStatus").textContent="Código privado disponible en esta sesión.";
+if(sessionStorage.getItem("sharbis_access_token")){$("backendToken").value=sessionStorage.getItem("sharbis_access_token");$("backendStatus").textContent="Código privado disponible en esta sesión.";}
 $("voiceSelect").addEventListener("change",()=>{state.selectedVoice=state.voices.find(v=>v.voiceURI===$("voiceSelect").value)||null;});
 $("rateRange").addEventListener("input",e=>{state.rate=Number(e.target.value);$("rateValue").value=state.rate.toFixed(2)+"×";});
 $("speechEnabled").addEventListener("change",e=>state.speechEnabled=e.target.checked);
