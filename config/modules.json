@@ -33,7 +33,7 @@
       "id": "web_search",
       "name": "Investigación web",
       "status": "basic",
-      "description": "Apertura de búsquedas y consulta acotada a Wikipedia."
+      "description": "Búsqueda web con OpenAI web_search al activar el backend; alternativa de buscadores externos y Wikipedia."
     },
     {
       "id": "source_registry",
