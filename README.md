@@ -12,6 +12,7 @@ SHARBIS se desarrolla en etapas. La interfaz pública funciona desde un navegado
 
 ## Backend implementado (pendiente de despliegue)
 - `api/voice.js`: ElevenLabs Text-to-Speech.
+- `api/voices.js`: listado autenticado de voces en español de la cuenta ElevenLabs.
 - `api/chat.js`: OpenAI Responses API con herramienta de búsqueda web.
 - `api/health.js`: comprobación de servicios sin exponer secretos.
 - `api/weather.js`: consulta meteorológica por localidad mediante Open-Meteo.
