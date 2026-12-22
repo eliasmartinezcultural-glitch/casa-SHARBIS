@@ -25,11 +25,12 @@ jobs:
           node --check api/voice.js
           node --check api/chat.js
           node --check api/health.js
+          node --check api/weather.js
           node --check lib/server-security.js
           node --test tests/security.test.js
       - name: Validate configuration JSON
         run: |
-          node -e "for (const f of ['config/modules.json','config/sources.json','config/dialogues.json','vercel.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
+          node -e "for (const f of ['config/modules.json','config/sources.json','config/dialogues.json','config/integrations.json','vercel.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
       - name: Check required web files
         run: |
           test -s index.html
@@ -43,6 +44,8 @@ jobs:
           test -s api/voice.js
           test -s api/chat.js
           test -s api/health.js
+          test -s api/weather.js
+          test -s config/integrations.json
           test -s lib/server-security.js
           test -s vercel.json
           test -s tests/security.test.js
