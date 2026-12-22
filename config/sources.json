@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "policy": "Priorizar fuentes primarias; indicar fecha de consulta y distinguir hechos, inferencias y opiniones.",
+  "categories": [
+    {
+      "id": "encyclopedia",
+      "label": "Referencia general",
+      "sources": [
+        {
+          "name": "Wikipedia en español",
+          "url": "https://es.wikipedia.org/",
+          "type": "enciclopedia",
+          "trust": "secundaria",
+          "use": "Orientación inicial; verificar datos relevantes con fuentes primarias."
+        }
+      ]
+    },
+    {
+      "id": "official",
+      "label": "Organismos oficiales",
+      "sources": [
+        {
+          "name": "Argentina.gob.ar",
+          "url": "https://www.argentina.gob.ar/",
+          "type": "portal oficial",
+          "trust": "primaria",
+          "use": "Normativa, trámites y comunicados nacionales."
+        },
+        {
+          "name": "Gobierno de Neuquén",
+          "url": "https://www.neuquen.gov.ar/",
+          "type": "portal oficial",
+          "trust": "primaria",
+          "use": "Información provincial y organismos."
+        },
+        {
+          "name": "Municipalidad de San Patricio del Chañar",
+          "url": "https://www.sanpatriciodelchanar.gob.ar/",
+          "type": "portal municipal",
+          "trust": "primaria",
+          "use": "Información local; verificar disponibilidad y vigencia del sitio."
+        }
+      ]
+    },
+    {
+      "id": "news",
+      "label": "Noticias y actualidad",
+      "sources": [
+        {
+          "name": "Google News",
+          "url": "https://news.google.com/",
+          "type": "agregador",
+          "trust": "variable",
+          "use": "Descubrir cobertura; abrir y contrastar el medio original."
+        }
+      ]
+    },
+    {
+      "id": "science",
+      "label": "Ciencia y conocimiento",
+      "sources": [
+        {
+          "name": "CONICET",
+          "url": "https://www.conicet.gov.ar/",
+          "type": "organismo científico",
+          "trust": "primaria",
+          "use": "Investigación y publicaciones institucionales."
+        },
+        {
+          "name": "NASA",
+          "url": "https://www.nasa.gov/",
+          "type": "agencia científica",
+          "trust": "primaria",
+          "use": "Ciencia, espacio y observación terrestre."
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "label": "Tiempo y ambiente",
+      "sources": [
+        {
+          "name": "Servicio Meteorológico Nacional",
+          "url": "https://www.smn.gob.ar/",
+          "type": "organismo oficial",
+          "trust": "primaria",
+          "use": "Alertas y pronósticos oficiales."
+        }
+      ]
+    },
+    {
+      "id": "maps",
+      "label": "Mapas y territorio",
+      "sources": [
+        {
+          "name": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/",
+          "type": "mapa colaborativo",
+          "trust": "comunitaria",
+          "use": "Cartografía; verificar condiciones y actualidad."
+        }
+      ]
+    }
+  ]
+}
