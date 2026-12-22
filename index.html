@@ -64,7 +64,7 @@
           <div class="panel status-panel">
             <div class="panel-heading"><div><span class="section-kicker">ESTADO</span><h2>Servicios online</h2></div></div>
             <div class="service-row"><span class="service-icon">◉</span><span><b>Reconocimiento de voz</b><small id="voiceService">Disponible en navegador compatible</small></span><i class="service-indicator" id="voiceIndicator"></i></div>
-            <div class="service-row"><span class="service-icon">◖</span><span><b>Voz de respuesta</b><small id="speechService">Síntesis del navegador</small></span><i class="service-indicator good"></i></div>
+            <div class="service-row"><span class="service-icon">◖</span><span><b>Voz de respuesta</b><small id="speechService">ElevenLabs pendiente · voz del navegador disponible</small></span><i class="service-indicator good"></i></div>
             <div class="service-row"><span class="service-icon">⌕</span><span><b>Fuentes web</b><small>Wikipedia y buscadores</small></span><i class="service-indicator good"></i></div>
           </div>
         </aside>
@@ -79,7 +79,14 @@
           <label class="toggle-label"><span><b>Activación por nombre</b><small>Detectar “Sharbis” durante la escucha</small></span><input type="checkbox" id="wakeEnabled" checked></label>
         </div>
         <p class="settings-note">ElevenLabs será la voz preferida cuando se conecte un backend seguro. Hasta entonces se utiliza la voz del navegador. Nunca ingreses claves API en esta página.</p>
-        <div class="permission-box"><b>Permisos actuales</b><p id="microphonePermission">Micrófono: se solicitará cuando inicies la escucha.</p><p>Archivos y comandos del PC: bloqueados en la versión web.</p><p>Memoria persistente: desactivada.</p><p>Voz ElevenLabs: pendiente de backend seguro y credenciales.</p></div>
+        <div class="backend-config">
+<div class="backend-title"><b>Conexión segura SHARBIS</b><small>Backend privado para voz y cerebro conversacional</small></div>
+<label>URL HTTPS del backend<input id="backendUrl" type="url" placeholder="https://tu-proyecto.vercel.app" autocomplete="url"></label>
+<label>Código privado de acceso<input id="backendToken" type="password" placeholder="Tu SHARBIS_ACCESS_TOKEN" autocomplete="off"></label>
+<div class="backend-actions"><button type="button" class="primary-button" id="connectBackend">Conectar y verificar</button><span id="backendStatus" role="status">Backend no configurado</span></div>
+<p class="settings-note">El código privado se guarda solo en esta sesión. No ingreses acá tu clave de ElevenLabs ni tu clave de OpenAI.</p>
+</div>
+<div class="permission-box"><b>Permisos actuales</b><p id="microphonePermission">Micrófono: se solicitará cuando inicies la escucha.</p><p>Archivos y comandos del PC: bloqueados en la versión web.</p><p>Memoria persistente: desactivada.</p><p>Voz ElevenLabs: requiere backend desplegado, clave privada y Voice ID.</p><p>Cerebro IA: requiere clave independiente de OpenAI Platform.</p></div>
       </section>
 
       <section class="registry-grid" aria-label="Módulos y fuentes de SHARBIS">
@@ -91,7 +98,7 @@
         <div class="command-chips"><button data-command="Sharbis, abrí YouTube">“Abrí YouTube”</button><button data-command="Sharbis, buscá en Google historia de Neuquén">“Buscá en Google...”</button><button data-command="Sharbis, buscá en YouTube documentales de la Patagonia">“Buscá en YouTube...”</button><button data-command="Sharbis, qué es la historia oral">“¿Qué es...?”</button><button data-command="Sharbis, qué hora es">“¿Qué hora es?”</button></div>
       </section>
     </main>
-    <footer><span>SHARBIS <b>ONLINE</b></span><span>FASE 1 · VOZ, CONVERSACIÓN Y HERRAMIENTAS WEB</span><span>UN PROYECTO EN DESARROLLO</span></footer>
+    <footer><span>SHARBIS <b>ONLINE</b></span><span>FASE 2 · VOZ IA, CEREBRO Y HERRAMIENTAS ONLINE</span><span>UN PROYECTO EN DESARROLLO</span></footer>
   </div>
   <script type="module" src="assets/js/app.js"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./service-worker.js").catch(() => {});</script>
