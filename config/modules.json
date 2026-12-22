@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "assistant": "SHARBIS",
-  "environment": "browser-online",
+  "environment": "browser-online-plus-serverless-ready",
   "modules": [
     {
       "id": "conversation",
       "name": "Conversación y diálogo",
-      "status": "active",
-      "description": "Entrada por texto y enrutamiento de intenciones; IA general pendiente."
+      "status": "serverless-backend-ready",
+      "description": "Endpoint OpenAI Responses API con búsqueda web y store:false; requiere clave privada y despliegue."
     },
     {
       "id": "wake_word",
@@ -24,10 +24,10 @@
     {
       "id": "speech_output",
       "name": "Voz de salida",
-      "status": "browser-fallback",
+      "status": "serverless-backend-ready",
       "provider": "elevenlabs",
-      "providerStatus": "pending-secure-backend",
-      "description": "ElevenLabs será proveedor preferido cuando exista backend seguro; hasta entonces se usa la voz del navegador."
+      "providerStatus": "requires-vercel-deployment-and-secrets",
+      "description": "Endpoint seguro de ElevenLabs implementado en api/voice.js; requiere despliegue y credenciales privadas."
     },
     {
       "id": "web_search",
@@ -56,8 +56,8 @@
     {
       "id": "integrations",
       "name": "Complementos externos",
-      "status": "planned",
-      "description": "Integraciones activables una por una, con credenciales en backend."
+      "status": "partial",
+      "description": "Pasarela protegida para ElevenLabs y OpenAI implementada; otras integraciones requieren evaluación y autorización."
     }
   ],
   "permissions": {
