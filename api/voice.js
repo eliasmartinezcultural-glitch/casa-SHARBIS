@@ -14,7 +14,7 @@ module.exports = async function handler(req, res) {
   const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
   const speed = Number(req.body?.speed ?? 1);
   if (!text || text.length > 1200) return reject(res, 400, "El texto debe contener entre 1 y 1200 caracteres.");
-  if (!Number.isFinite(speed) || speed < 0.75 || speed > 1.25) return reject(res, 400, "Velocidad fuera del rango permitido.");
+  if (!Number.isFinite(speed) || speed < 0.75 || speed > 1.2) return reject(res, 400, "Velocidad fuera del rango permitido.");
 
   try {
     const response = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(voiceId) + "?output_format=mp3_44100_128", {
@@ -28,8 +28,7 @@ module.exports = async function handler(req, res) {
       })
     });
     if (!response.ok) {
-      const detail = (await response.text()).slice(0, 500);
-      return reject(res, response.status === 429 ? 429 : 502, "ElevenLabs no pudo generar el audio. " + detail);
+      return reject(res, response.status === 429 ? 429 : 502, response.status === 429 ? "Se alcanzó el límite de uso de ElevenLabs." : "ElevenLabs no pudo generar el audio.");
     }
     const audio = Buffer.from(await response.arrayBuffer());
     res.setHeader("Content-Type", "audio/mpeg");
