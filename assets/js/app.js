@@ -187,7 +187,7 @@ async function loadRegistries(){
     modulesResult.value.modules.forEach(item=>{
       const row=document.createElement("div");row.className="registry-row";
       const title=document.createElement("b");title.textContent=item.name;
-      const status=document.createElement("span");status.className="registry-status";status.textContent=({active:"ACTIVO","active-with-browser-limitations":"ACTIVO · LIMITADO", "browser-dependent":"DEPENDE DEL NAVEGADOR","browser-fallback":"ALTERNATIVA DEL NAVEGADOR",basic:"BÁSICO",configured:"CONFIGURADO",disabled:"DESACTIVADO",planned:"PLANIFICADO"}[item.status]||item.status.toUpperCase());
+      const status=document.createElement("span");status.className="registry-status";status.textContent=({active:"ACTIVO","active-with-browser-limitations":"ACTIVO · LIMITADO", "browser-dependent":"DEPENDE DEL NAVEGADOR","browser-fallback":"ALTERNATIVA DEL NAVEGADOR",basic:"BÁSICO",configured:"CONFIGURADO",disabled:"DESACTIVADO",planned:"PLANIFICADO","serverless-backend-ready":"BACKEND PREPARADO · PENDIENTE DE DESPLIEGUE",partial:"PARCIAL"}[item.status]||item.status.toUpperCase());
       const desc=document.createElement("p");desc.textContent=item.description;
       row.append(title,status,desc);moduleBox.append(row);
     });
