@@ -121,6 +121,29 @@ async function askBackendChat(){
   if(!response.ok)throw new Error(data.error||"Backend no disponible");
   return data;
 }
+async function loadElevenVoices(){
+  const cfg=getBackendConfig(),status=$("elevenVoiceStatus"),select=$("elevenVoiceSelect");
+  if(!cfg.url||!cfg.token){status.textContent="Primero conectá el backend privado.";return;}
+  status.textContent="Consultando voces de tu cuenta...";
+  try{
+    const response=await fetch(cfg.url+"/api/voices",{headers:{"Authorization":"Bearer "+cfg.token}});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||"No se pudo consultar");
+    select.replaceChildren();
+    if(!data.voices?.length){select.add(new Option("No hay voces en español no predeterminadas",""));status.textContent="Agregá o guardá una voz en español en tu cuenta de ElevenLabs y volvé a consultar.";return;}
+    data.voices.forEach(voice=>{
+      const detail=[voice.accent,voice.gender,voice.category].filter(Boolean).join(" · ");
+      select.add(new Option(voice.name+" · "+detail,voice.voice_id));
+    });
+    status.textContent=data.count+" voces encontradas. Elegí una y copiá su ID para configurarlo en el backend.";
+  }catch(error){status.textContent="No pude listar las voces: "+String(error.message||"error").slice(0,120);}
+}
+async function copyElevenVoice(){
+  const id=$("elevenVoiceSelect").value;
+  if(!id){$("elevenVoiceStatus").textContent="Primero seleccioná una voz.";return;}
+  try{await navigator.clipboard.writeText(id);$("elevenVoiceStatus").textContent="Voice ID copiado. Pegalo como ELEVENLABS_VOICE_ID en los secretos del backend y redeployá.";}
+  catch{$("elevenVoiceStatus").textContent="El navegador no permitió copiar. Voice ID: "+id;}
+}
 async function connectBackend(){
   const url=$("backendUrl").value.trim().replace(/\/$/,"");
   const token=$("backendToken").value.trim();
@@ -133,7 +156,7 @@ async function connectBackend(){
     const response=await fetch(url+"/api/health",{headers:{"Authorization":"Bearer "+token}});
     const data=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(data.error||"No se pudo autenticar");
-    status.textContent="Conectado · "+(data.voice?"ElevenLabs listo":"ElevenLabs pendiente")+" · "+(data.conversation?"IA lista":"IA pendiente");
+    status.textContent="Conectado · "+(data.voice?"ElevenLabs listo":data.voiceLibrary?"Biblioteca de voces disponible":"ElevenLabs pendiente")+" · "+(data.conversation?"IA lista":"IA pendiente");
     $("speechService").textContent=data.voice?"ElevenLabs conectado · navegador alternativo":"Voz del navegador · ElevenLabs sin configurar";
   }catch(error){status.textContent="No conectado: "+String(error.message||"revisá la URL y el código").slice(0,120);}
 }
@@ -180,6 +203,8 @@ $("clearChat").addEventListener("click",()=>{state.chatHistory=[];$("messages").
 document.querySelectorAll("[data-command]").forEach(b=>b.addEventListener("click",()=>handleCommand(b.dataset.command)));
 $("settingsToggle").addEventListener("click",()=>$("settingsPanel").hidden=!$("settingsPanel").hidden);$("closeSettings").addEventListener("click",()=>$("settingsPanel").hidden=true);
 $("connectBackend").addEventListener("click",connectBackend);
+$("loadElevenVoices").addEventListener("click",loadElevenVoices);
+$("copyElevenVoice").addEventListener("click",copyElevenVoice);
 $("disconnectBackend").addEventListener("click",()=>{sessionStorage.removeItem("sharbis_access_token");$("backendToken").value="";$("backendStatus").textContent="Código privado eliminado de esta sesión.";});
 const savedBackendUrl=localStorage.getItem("sharbis_backend_url");if(savedBackendUrl)$("backendUrl").value=savedBackendUrl;
 if(sessionStorage.getItem("sharbis_access_token")){$("backendToken").value=sessionStorage.getItem("sharbis_access_token");$("backendStatus").textContent="Código privado disponible en esta sesión.";}
