@@ -10,7 +10,7 @@ El navegador nunca recibe la API key de ElevenLabs. La documentación oficial ex
 
 ## Configuración en ElevenLabs
 1. Entrar en la cuenta de ElevenLabs y elegir una voz en Voice Library o una voz propia autorizada.
-2. Copiar el Voice ID de esa voz.
+2. También podés abrir Configuración en SHARBIS, conectar el backend y presionar **Consultar voces** para ver las voces en español no predeterminadas de tu cuenta. Elegí una y copiá su Voice ID.
 3. Crear una API key limitada al endpoint de Text-to-Speech y asignarle una cuota controlada.
 4. No pegar la clave en el chat ni en GitHub.
 5. Guardarla como secreto `ELEVENLABS_API_KEY` en el backend.
@@ -39,3 +39,8 @@ La generación de audio consume créditos de ElevenLabs. Mantener una cuota limi
 - https://elevenlabs.io/docs/api-reference/authentication
 - https://elevenlabs.io/docs/api-reference/text-to-speech/convert
 - https://elevenlabs.io/docs/eleven-api/guides/how-to/best-practices/security
+
+
+## Voces predeterminadas
+
+La integración consulta voces en español de tipo no predeterminado para evitar depender de voces predeterminadas que ElevenLabs está retirando a fines de 2026. Consultá las condiciones vigentes de tu cuenta y elegí una voz que tengas permiso de usar.
