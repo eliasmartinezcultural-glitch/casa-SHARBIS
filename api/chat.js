@@ -33,18 +33,21 @@ module.exports = async function handler(req, res) {
   if (!setCors(req, res)) return reject(res, 403, "Origen no autorizado.");
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return reject(res, 405, "Método no permitido.");
-  if (!authorized(req)) return reject(res, 401, "Acceso privado no autorizado.");
   if (!allowRequest(req, res, "chat", 10)) return reject(res, 429, "Límite temporal de consultas alcanzado. Esperá un minuto.");
+  if (!authorized(req)) return reject(res, 401, "Acceso privado no autorizado.");
 
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return reject(res, 503, "El cerebro conversacional todavía no está configurado en el servidor.");
   const messages = Array.isArray(req.body?.messages) ? req.body.messages : [];
   if (!messages.length || messages.length > 12) return reject(res, 400, "Enviá entre 1 y 12 mensajes recientes.");
   const safeMessages = [];
-  for (const message of messages) {
+  let totalCharacters = 0;
+  for (const message of messages.slice(-8)) {
     if (!["user", "assistant"].includes(message?.role) || typeof message?.content !== "string") continue;
-    const content = message.content.trim().slice(0, 3000);
-    if (content) safeMessages.push({ role: message.role, content });
+    const remaining = 9000 - totalCharacters;
+    if (remaining <= 0) break;
+    const content = message.content.trim().slice(0, Math.min(1800, remaining));
+    if (content) { safeMessages.push({ role: message.role, content }); totalCharacters += content.length; }
   }
   if (!safeMessages.length) return reject(res, 400, "No hay mensajes válidos para procesar.");
 
