@@ -4,11 +4,11 @@ Set-Location $Root
 
 Write-Host "=== Instalador de SHARBIS para Windows ===" -ForegroundColor Cyan
 if (-not (Get-Command py -ErrorAction SilentlyContinue)) {
-    throw "No encuentro el lanzador py de Python. Instalá Python 3.11 o superior y marcá Add Python to PATH."
+    throw "No encuentro Python 3.11. Instalá Python 3.11 y marcá Add Python to PATH."
 }
 
 if (-not (Test-Path ".venv")) {
-    py -3 -m venv .venv
+    py -3.11 -m venv .venv
 }
 $Python = Join-Path $Root ".venv\Scripts\python.exe"
 & $Python -m pip install --upgrade pip
