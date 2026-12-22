@@ -21,9 +21,13 @@ jobs:
           node-version: 20
       - name: Check JavaScript syntax
         run: node --check assets/js/app.js
+          node --check api/voice.js
+          node --check api/chat.js
+          node --check api/health.js
+          node --check lib/server-security.js
       - name: Validate configuration JSON
         run: |
-          node -e "for (const f of ['config/modules.json','config/sources.json','config/dialogues.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
+          node -e "for (const f of ['config/modules.json','config/sources.json','config/dialogues.json','vercel.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
       - name: Check required web files
         run: |
           test -s index.html
@@ -34,6 +38,11 @@ jobs:
           test -s config/modules.json
           test -s config/sources.json
           test -s config/dialogues.json
+          test -s api/voice.js
+          test -s api/chat.js
+          test -s api/health.js
+          test -s lib/server-security.js
+          test -s vercel.json
       - name: Check public files for obvious API key assignments
         run: |
           if grep -RniE 'xi-api-key:|ELEVENLABS_API_KEY[[:space:]]*=' index.html assets config; then
