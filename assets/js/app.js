@@ -77,7 +77,21 @@ async function handleCommand(raw,fromVoice=false){
     reply("Estoy consultando una fuente de conocimiento online...");
     try{const result=await wikipedia(lookup);if(result){reply("Según Wikipedia: "+result.text,result.url);}else{reply("No encontré una entrada clara. Puedo abrir una búsqueda web para ampliar.");openUrl("https://www.google.com/search?q="+encodeURIComponent(lookup));}}catch{reply("No pude consultar Wikipedia ahora. Te abro una búsqueda web.");openUrl("https://www.google.com/search?q="+encodeURIComponent(lookup));}return;
   }
-  if(q.includes("clima")||q.includes("tiempo")){reply("Para consultar el pronóstico actualizado, abro el buscador con tu consulta.");openUrl("https://www.google.com/search?q="+encodeURIComponent(q+" clima"));return;}
+  if(q.includes("clima")||q.includes("tiempo")){
+    const match=q.match(/(?:en|de)\\s+(.+)$/);
+    const location=match?match[1].trim():"San Patricio del Chañar";
+    const cfg=getBackendConfig();
+    if(cfg.url&&cfg.token){
+      try{
+        const response=await fetch(cfg.url+"/api/weather",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+cfg.token},body:JSON.stringify({location})});
+        const data=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(data.error||"Servicio no disponible");
+        const summary=data.location+": "+data.conditions+", "+data.temperature+" °C; sensación "+data.feelsLike+" °C; humedad "+data.humidity+"%; viento "+data.wind+" km/h. Mínima "+data.min+" °C y máxima "+data.max+" °C; probabilidad de precipitación "+data.precipitationProbability+"%.";
+        reply(summary,data.sourceUrl);return;
+      }catch{addMessage("SHARBIS","No pude consultar el servicio meteorológico. Voy a abrir una búsqueda alternativa.");}
+    }
+    reply("Para el pronóstico actualizado de "+location+", abro una búsqueda web.");openUrl("https://www.google.com/search?q="+encodeURIComponent("clima "+location));return;
+  }
   if(q.includes("noticias")){reply("Abro una búsqueda de noticias actualizadas.");openUrl("https://news.google.com/search?q="+encodeURIComponent(q));return;}
   const cfg=getBackendConfig();
   if(cfg.url&&cfg.token){
@@ -180,9 +194,10 @@ if(!recognitionSupported)$("voiceIndicator").classList.remove("good");
 
 
 async function loadRegistries(){
-  const [modulesResult,sourcesResult]=await Promise.allSettled([
+  const [modulesResult,sourcesResult,integrationResult]=await Promise.allSettled([
     fetch("config/modules.json").then(r=>{if(!r.ok)throw new Error("modules");return r.json();}),
-    fetch("config/sources.json").then(r=>{if(!r.ok)throw new Error("sources");return r.json();})
+    fetch("config/sources.json").then(r=>{if(!r.ok)throw new Error("sources");return r.json();}),
+    fetch("config/integrations.json").then(r=>{if(!r.ok)throw new Error("integrations");return r.json();})
   ]);
   const moduleBox=$("moduleRegistry"),sourceBox=$("sourceRegistry");
   if(modulesResult.status==="fulfilled"){
@@ -205,7 +220,18 @@ async function loadRegistries(){
         const note=document.createElement("small");note.textContent=source.trust+" · "+source.use;group.append(note);
       });sourceBox.append(group);
     });
-  }else{sourceBox.textContent="No se pudo cargar el registro de fuentes.";}
+  }else{sourceBox.textContent="No se pudo cargar el registro de fuentes.";}\n  if(integrationResult.status==="fulfilled"){
+    const box=$("integrationRegistry");box.replaceChildren();
+    const labels={"backend-ready-pending-deploy":"BACKEND PREPARADO · PENDIENTE DE DESPLIEGUE","active":"ACTIVO","active-basic":"ACTIVO · BÁSICO","catalog-only":"CATÁLOGO","requires-oauth-design":"REQUIERE OAUTH","blocked-until-local-agent":"BLOQUEADO · AGENTE LOCAL","disabled":"DESACTIVADO"};
+    integrationResult.value.integrations.forEach(item=>{
+      const row=document.createElement("div");row.className="integration-item";
+      const title=document.createElement("strong");title.textContent=item.name;
+      const status=document.createElement("span");status.className="registry-status";status.textContent=labels[item.status]||item.status.toUpperCase();
+      const desc=document.createElement("small");desc.textContent=item.purpose+" · "+item.cost;
+      row.append(title,status,desc);box.append(row);
+    });
+  }else{$("integrationRegistry").textContent="No se pudo cargar el catálogo de complementos.";}
+
 }
 async function checkMicrophonePermission(){
   const target=$("microphonePermission");
