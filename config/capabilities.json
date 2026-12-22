@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "assistant": "SHARBIS",
+  "operatingTarget": "desktop-first; browser-online-stage",
+  "capabilityPolicy": "El estado describe lo implementado de verdad. 'planned' y 'requires-connection' no significan que funcione.",
+  "groups": [
+    {
+      "id": "core",
+      "label": "Núcleo",
+      "capabilities": [
+        {
+          "id": "text-chat",
+          "name": "Conversación por texto",
+          "status": "active-basic",
+          "location": "GitHub Pages",
+          "limits": [
+            "sin IA conectada en la página por defecto"
+          ]
+        },
+        {
+          "id": "voice-input",
+          "name": "Entrada por voz",
+          "status": "active-browser-limited",
+          "location": "Web Speech API",
+          "limits": [
+            "página abierta y activa",
+            "compatibilidad depende del navegador",
+            "no es escucha permanente del sistema"
+          ]
+        },
+        {
+          "id": "wake-word",
+          "name": "Activación por nombre",
+          "status": "active-browser-limited",
+          "location": "Web Speech API",
+          "limits": [
+            "solo con escucha habilitada",
+            "no funciona con pestaña cerrada o PC bloqueada"
+          ]
+        },
+        {
+          "id": "voice-output",
+          "name": "Voz del navegador",
+          "status": "active-basic",
+          "location": "SpeechSynthesis",
+          "limits": [
+            "calidad y voces dependen del sistema operativo y navegador"
+          ]
+        },
+        {
+          "id": "elevenlabs-tts",
+          "name": "Voz ElevenLabs",
+          "status": "backend-ready-pending-deploy",
+          "location": "api/voice.js",
+          "requires": [
+            "Vercel deployment",
+            "ELEVENLABS_API_KEY",
+            "ELEVENLABS_VOICE_ID",
+            "SHARBIS_ACCESS_TOKEN"
+          ]
+        },
+        {
+          "id": "ai-conversation",
+          "name": "Cerebro conversacional con búsqueda web",
+          "status": "backend-ready-pending-deploy",
+          "location": "api/chat.js",
+          "requires": [
+            "Vercel deployment",
+            "OPENAI_API_KEY",
+            "SHARBIS_ACCESS_TOKEN"
+          ],
+          "limits": [
+            "API billing separate from ChatGPT"
+          ]
+        },
+        {
+          "id": "weather",
+          "name": "Consulta meteorológica",
+          "status": "backend-ready-pending-deploy",
+          "location": "api/weather.js",
+          "requires": [
+            "Vercel deployment",
+            "SHARBIS_ACCESS_TOKEN"
+          ],
+          "limits": [
+            "Open-Meteo no sustituye alertas oficiales del SMN"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "label": "Investigación",
+      "capabilities": [
+        {
+          "id": "wikipedia",
+          "name": "Consulta Wikipedia",
+          "status": "active-basic",
+          "location": "browser"
+        },
+        {
+          "id": "public-web-search",
+          "name": "Búsqueda pública",
+          "status": "active-basic",
+          "location": "Google and YouTube links",
+          "limits": [
+            "abre el buscador; no extrae ni verifica resultados automáticamente"
+          ]
+        },
+        {
+          "id": "news-monitoring",
+          "name": "Monitoreo de noticias",
+          "status": "planned",
+          "requires": [
+            "backend search",
+            "source policy",
+            "scheduled jobs"
+          ]
+        },
+        {
+          "id": "source-verification",
+          "name": "Contraste automático de fuentes",
+          "status": "planned",
+          "requires": [
+            "AI backend",
+            "citation validation",
+            "source registry"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "productivity",
+      "label": "Productividad",
+      "capabilities": [
+        {
+          "id": "reminders",
+          "name": "Recordatorios",
+          "status": "planned",
+          "requires": [
+            "scheduler",
+            "persistent storage",
+            "user confirmation"
+          ]
+        },
+        {
+          "id": "calendar",
+          "name": "Calendario",
+          "status": "requires-oauth-design",
+          "requires": [
+            "Google OAuth",
+            "scoped permissions"
+          ]
+        },
+        {
+          "id": "email",
+          "name": "Correo electrónico",
+          "status": "requires-oauth-design",
+          "requires": [
+            "Google OAuth",
+            "read/write scopes separated",
+            "send confirmation"
+          ]
+        },
+        {
+          "id": "documents",
+          "name": "Documentos y archivos en nube",
+          "status": "requires-oauth-design",
+          "requires": [
+            "Drive OAuth",
+            "per-file permissions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "desktop",
+      "label": "PC local",
+      "capabilities": [
+        {
+          "id": "launch-apps",
+          "name": "Abrir programas de Windows",
+          "status": "blocked-until-local-agent",
+          "requires": [
+            "signed local agent",
+            "allowlisted applications"
+          ]
+        },
+        {
+          "id": "local-files",
+          "name": "Leer y organizar archivos",
+          "status": "blocked-until-local-agent",
+          "requires": [
+            "user-selected folders",
+            "read/write permissions split",
+            "audit log"
+          ]
+        },
+        {
+          "id": "system-control",
+          "name": "Control de Windows",
+          "status": "blocked-until-local-agent",
+          "requires": [
+            "local agent",
+            "per-action confirmation",
+            "no arbitrary shell"
+          ]
+        },
+        {
+          "id": "background-wake",
+          "name": "Activación por voz en segundo plano",
+          "status": "blocked-until-local-agent",
+          "requires": [
+            "local microphone service",
+            "visible microphone indicator",
+            "OS permissions"
+          ]
+        }
+      ]
+    }
+  ],
+  "nonGoals": [
+    "control remoto oculto",
+    "escucha encubierta",
+    "ejecución arbitraria de comandos",
+    "almacenamiento indefinido de conversaciones",
+    "conexión de servicios sin autorización"
+  ]
+}
