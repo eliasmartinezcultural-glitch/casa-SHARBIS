@@ -14,8 +14,18 @@ function normalize(s){return s.toLocaleLowerCase("es-AR").normalize("NFD").repla
 function speak(text){
   if(!state.speechEnabled || !("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
+  state.speaking=true;
+  if(state.recognition&&state.listening){try{state.recognition.stop();}catch{}}
   const u=new SpeechSynthesisUtterance(text);u.lang="es-AR";u.rate=state.rate;
   if(state.selectedVoice)u.voice=state.selectedVoice;
+  const finish=()=>{
+    state.speaking=false;
+    if(state.listening&&state.recognition){
+      setTimeout(()=>{if(state.listening&&!state.speaking&&state.recognition){try{state.recognition.start();}catch{}}},450);
+    }
+  };
+  u.onend=finish;
+  u.onerror=finish;
   window.speechSynthesis.speak(u);
 }
 function reply(text,link=null){addMessage("SHARBIS",text,link);speak(text);}
