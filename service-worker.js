@@ -1,4 +1,4 @@
-const CACHE_NAME = "sharbis-shell-v7";
+const CACHE_NAME = "sharbis-shell-v8";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -8,7 +8,9 @@ const APP_FILES = [
   "./config/modules.json",
   "./config/sources.json",
   "./config/dialogues.json",
-  "./config/integrations.json"
+  "./config/integrations.json",
+  "./config/permissions.json",
+  "./config/capabilities.json"
 ];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
