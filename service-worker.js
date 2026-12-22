@@ -1,4 +1,4 @@
-const CACHE_NAME = "sharbis-shell-v3";
+const CACHE_NAME = "sharbis-shell-v7";
 const APP_FILES = [
   "./",
   "./index.html",
