@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const state = { listening:false, waitingForCommand:false, recognition:null, voices:[], selectedVoice:null, rate:1, speechEnabled:true, wakeEnabled:true, restarting:false, speaking:false };
+const state = { listening:false, waitingForCommand:false, recognition:null, voices:[], selectedVoice:null, rate:1, speechEnabled:true, wakeEnabled:true, restarting:false, speaking:false, remoteAudio:null, remoteAudioUrl:null, chatHistory:[] };
 
 function addMessage(who, text, link=null) {
   const row=document.createElement("article"); row.className="message "+(who==="Vos"?"user":"assistant");
@@ -11,24 +11,41 @@ function addMessage(who, text, link=null) {
   row.append(avatar,body); $("messages").append(row); $("messages").scrollTop=$("messages").scrollHeight;
 }
 function normalize(s){return s.toLocaleLowerCase("es-AR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[¿?¡!.,;:]/g," ").replace(/\s+/g," ").trim();}
-function speak(text){
-  if(!state.speechEnabled || !("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
+async function speak(text){
+  if(!state.speechEnabled)return;
+  if("speechSynthesis"in window)window.speechSynthesis.cancel();
   state.speaking=true;
   if(state.recognition&&state.listening){try{state.recognition.stop();}catch{}}
-  const u=new SpeechSynthesisUtterance(text);u.lang="es-AR";u.rate=state.rate;
-  if(state.selectedVoice)u.voice=state.selectedVoice;
   const finish=()=>{
     state.speaking=false;
     if(state.listening&&state.recognition){
       setTimeout(()=>{if(state.listening&&!state.speaking&&state.recognition){try{state.recognition.start();}catch{}}},450);
     }
   };
-  u.onend=finish;
-  u.onerror=finish;
-  window.speechSynthesis.speak(u);
+  const cfg=getBackendConfig();
+  if(cfg.url&&cfg.token){
+    try{
+      const response=await fetch(cfg.url+"/api/voice",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+cfg.token},body:JSON.stringify({text:String(text).slice(0,1200),speed:state.rate})});
+      if(!response.ok)throw new Error("HTTP "+response.status);
+      const blob=await response.blob();
+      if(!blob.type.includes("audio"))throw new Error("Respuesta de audio inválida");
+      const audioUrl=URL.createObjectURL(blob);
+      const audio=new Audio(audioUrl);state.remoteAudio=audio;state.remoteAudioUrl=audioUrl;
+      const cleanup=()=>{URL.revokeObjectURL(audioUrl);state.remoteAudio=null;state.remoteAudioUrl=null;finish();};
+      audio.onended=cleanup;audio.onerror=cleanup;
+      await audio.play();
+      return;
+    }catch{
+      addMessage("SHARBIS","No pude generar audio con ElevenLabs. Voy a intentar con la voz disponible en el navegador.");
+    }
+  }
+  if(!("speechSynthesis"in window)){finish();return;}
+  const utterance=new SpeechSynthesisUtterance(text);utterance.lang="es-AR";utterance.rate=state.rate;
+  if(state.selectedVoice)utterance.voice=state.selectedVoice;
+  utterance.onend=finish;utterance.onerror=finish;
+  window.speechSynthesis.speak(utterance);
 }
-function reply(text,link=null){addMessage("SHARBIS",text,link);speak(text);}
+function reply(text,link=null){state.chatHistory.push({role:"assistant",content:text});state.chatHistory=state.chatHistory.slice(-12);addMessage("SHARBIS",text,link);speak(text);}
 function openUrl(url){window.open(url,"_blank","noopener,noreferrer");}
 async function wikipedia(query){
   const url="https://es.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=1&prop=extracts&exintro&explaintext&exsentences=3&format=json&origin=*&gsrsearch="+encodeURIComponent(query);
@@ -39,6 +56,7 @@ async function wikipedia(query){
 async function handleCommand(raw,fromVoice=false){
   if(!raw.trim())return;
   addMessage("Vos",raw);
+  state.chatHistory.push({role:"user",content:raw});state.chatHistory=state.chatHistory.slice(-12);
   const q=normalize(raw).replace(/^sharbis\s*/,"").trim();
   if(!q){reply("Te escucho. ¿Qué necesitás?");return;}
   if(q==="fuentes"||q==="que fuentes usas"||q==="mostrame las fuentes"){reply("Tengo un registro inicial de fuentes oficiales, científicas, meteorológicas y de referencia. Te lo muestro en el panel de conocimiento.");$("sourceRegistry").scrollIntoView({behavior:"smooth",block:"center"});return;}
@@ -59,8 +77,49 @@ async function handleCommand(raw,fromVoice=false){
   }
   if(q.includes("clima")||q.includes("tiempo")){reply("Para consultar el pronóstico actualizado, abro el buscador con tu consulta.");openUrl("https://www.google.com/search?q="+encodeURIComponent(q+" clima"));return;}
   if(q.includes("noticias")){reply("Abro una búsqueda de noticias actualizadas.");openUrl("https://news.google.com/search?q="+encodeURIComponent(q));return;}
+  const cfg=getBackendConfig();
+  if(cfg.url&&cfg.token){
+    try{
+      const answer=await askBackendChat();
+      reply(answer.text);
+      if(answer.citations?.length){
+        const sourceText="Fuentes consultadas: "+answer.citations.map(c=>c.title).join(" · ");
+        addMessage("SHARBIS",sourceText,answer.citations[0].url);
+      }
+      return;
+    }catch{
+      addMessage("SHARBIS","No pude conectar con el cerebro online. Revisá la URL, el código de acceso y el estado del backend.");
+    }
+  }
   reply("Puedo ejecutar órdenes web y consultar Wikipedia, pero todavía no tengo conectado un motor de inteligencia artificial conversacional. Para responder con razonamiento abierto necesitamos integrar un proveedor de IA con una conexión segura. Por ahora puedo buscar tu consulta en Google.", "https://www.google.com/search?q="+encodeURIComponent(raw));
   openUrl("https://www.google.com/search?q="+encodeURIComponent(raw));
+}
+function getBackendConfig(){
+  try{return {url:(localStorage.getItem("sharbis_backend_url")||"").replace(/\/$/,""),token:sessionStorage.getItem("sharbis_access_token")||""};}
+  catch{return {url:"",token:""};}
+}
+async function askBackendChat(){
+  const cfg=getBackendConfig();
+  const response=await fetch(cfg.url+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+cfg.token},body:JSON.stringify({messages:state.chatHistory.slice(-12)})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Backend no disponible");
+  return data;
+}
+async function connectBackend(){
+  const url=$("backendUrl").value.trim().replace(/\/$/,"");
+  const token=$("backendToken").value.trim();
+  const status=$("backendStatus");
+  if(!/^https:\/\//i.test(url)||!token){status.textContent="Ingresá una URL HTTPS y el código privado.";return;}
+  try{localStorage.setItem("sharbis_backend_url",url);sessionStorage.setItem("sharbis_access_token",token);}
+  catch{status.textContent="El navegador bloqueó el almacenamiento de sesión.";return;}
+  status.textContent="Verificando servicios...";
+  try{
+    const response=await fetch(url+"/api/health",{headers:{"Authorization":"Bearer "+token}});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||"No se pudo autenticar");
+    status.textContent="Conectado · "+(data.voice?"ElevenLabs listo":"ElevenLabs pendiente")+" · "+(data.conversation?"IA lista":"IA pendiente");
+    $("speechService").textContent=data.voice?"ElevenLabs conectado · navegador alternativo":"Voz del navegador · ElevenLabs sin configurar";
+  }catch(error){status.textContent="No conectado: "+String(error.message||"revisá la URL y el código").slice(0,120);}
 }
 function populateVoices(){
   if(!("speechSynthesis" in window))return;
@@ -98,12 +157,15 @@ function startListening(){
   rec.onend=()=>{if(state.listening&&!state.speaking){state.restarting=true;setTimeout(()=>{if(state.listening&&!state.speaking){try{rec.start();}catch{setListening(false);}}},500);}else if(!state.listening){setListening(false);}};
   try{rec.start();}catch(e){reply("No pude iniciar el micrófono. Revisá los permisos y volvé a intentar.");}
 }
-function stopListening(){setListening(false);state.speaking=false;state.waitingForCommand=false;if(state.recognition){state.recognition.onend=null;state.recognition.stop();state.recognition=null;}if("speechSynthesis"in window)window.speechSynthesis.cancel();}
+function stopListening(){setListening(false);state.speaking=false;state.waitingForCommand=false;if(state.recognition){state.recognition.onend=null;state.recognition.stop();state.recognition=null;}if(state.remoteAudio){state.remoteAudio.pause();state.remoteAudio=null;}if(state.remoteAudioUrl){URL.revokeObjectURL(state.remoteAudioUrl);state.remoteAudioUrl=null;}if("speechSynthesis"in window)window.speechSynthesis.cancel();}
 $("startButton").addEventListener("click",startListening);$("listenButton").addEventListener("click",()=>state.listening?stopListening():startListening());$("stopButton").addEventListener("click",stopListening);
 $("chatForm").addEventListener("submit",e=>{e.preventDefault();const v=$("chatInput").value.trim();if(v){handleCommand(v);$("chatInput").value="";}});
-$("clearChat").addEventListener("click",()=>{$("messages").innerHTML="";addMessage("SHARBIS","Conversación limpiada. Estoy listo.");});
+$("clearChat").addEventListener("click",()=>{state.chatHistory=[];$("messages").innerHTML="";addMessage("SHARBIS","Conversación limpiada. Estoy listo.");});
 document.querySelectorAll("[data-command]").forEach(b=>b.addEventListener("click",()=>handleCommand(b.dataset.command)));
 $("settingsToggle").addEventListener("click",()=>$("settingsPanel").hidden=!$("settingsPanel").hidden);$("closeSettings").addEventListener("click",()=>$("settingsPanel").hidden=true);
+$("connectBackend").addEventListener("click",connectBackend);
+const savedBackendUrl=localStorage.getItem("sharbis_backend_url");if(savedBackendUrl)$("backendUrl").value=savedBackendUrl;
+if(sessionStorage.getItem("sharbis_access_token"))$("backendStatus").textContent="Código privado disponible en esta sesión.";
 $("voiceSelect").addEventListener("change",()=>{state.selectedVoice=state.voices.find(v=>v.voiceURI===$("voiceSelect").value)||null;});
 $("rateRange").addEventListener("input",e=>{state.rate=Number(e.target.value);$("rateValue").value=state.rate.toFixed(2)+"×";});
 $("speechEnabled").addEventListener("change",e=>state.speechEnabled=e.target.checked);
