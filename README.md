@@ -1,78 +1,35 @@
-# SHARBIS — asistente de escritorio para Windows
+# SHARBIS — asistente online y de escritorio
 
-SHARBIS es un asistente local de voz y conversación. Esta etapa está enfocada exclusivamente en una PC Windows.
+SHARBIS se desarrolla por etapas. La fase online funciona desde un navegador moderno y no requiere instalar Python, Ollama ni programas adicionales.
 
-## Qué hace esta primera versión
+## Fase online (GitHub Pages)
 
-- Escucha continuamente desde el micrófono.
-- Reconoce la palabra de activación **SHARBIS** usando reconocimiento de voz local.
-- Responde hablando mediante la voz instalada en Windows.
-- Abre YouTube y Google.
-- Busca términos en YouTube o Google mediante órdenes habladas.
-- Responde preguntas generales usando Ollama y el modelo local `llama3.2`.
-- Mantiene un historial corto de la conversación mientras está abierto.
+- Interfaz web adaptable a PC y móvil.
+- Reconocimiento de voz del navegador (Chrome/Edge compatibles), con activación por nombre «Sharbis» mientras la escucha está activa.
+- Respuesta hablada mediante las voces que el navegador/sistema tenga disponibles.
+- Selector de voz en español cuando existe, control de velocidad y opción para silenciar.
+- Órdenes para abrir YouTube, Google y ChatGPT.
+- Búsquedas en Google y YouTube.
+- Consultas breves a Wikipedia.
+- Hora y fecha local.
+- Estado de micrófono, conversación visual y accesos rápidos.
 
-El audio para detectar la palabra de activación se procesa localmente con Vosk; no se transmite a un servicio de reconocimiento en Internet. La consulta al modelo también es local mediante Ollama.
+### Limitaciones honestas de la fase online
 
-## Instalación
+- El reconocimiento de voz web depende del navegador y puede enviar audio al servicio de reconocimiento del proveedor del navegador. No se debe asumir que es procesamiento privado o totalmente local.
+- La pestaña debe permanecer abierta y activa; el navegador puede suspender la escucha. No equivale a un servicio de escucha permanente de Windows.
+- Las voces disponibles dependen del navegador y del sistema operativo.
+- No hay todavía un modelo de IA conectado a esta página. Las consultas generales se derivan a una búsqueda web; abrir ChatGPT no conecta automáticamente esta aplicación con una cuenta de ChatGPT.
+- No puede abrir programas locales, controlar archivos ni ejecutar acciones del sistema desde una página web.
 
-1. Instalá Python 3.11 para Windows.
-2. Instalá Ollama desde https://ollama.com/download.
-3. Abrí PowerShell en la carpeta del proyecto.
-4. Si Windows bloquea la ejecución de scripts en esta sesión, ejecutá:
+## Publicación
 
-   ```powershell
-   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-   ```
+GitHub Pages debe publicar desde la raíz de la rama `main`. El punto de entrada es `index.html`.
 
-5. Ejecutá el instalador:
+## Fase de escritorio (posterior)
 
-   ```powershell
-   .\instalar_sharbis.ps1
-   ```
+Se conservan los archivos Python como base de trabajo para una futura versión local con Vosk, Ollama y control autorizado del equipo. No necesitás instalarlos para probar la fase online.
 
-6. Descargá el modelo conversacional:
+## Seguridad
 
-   ```powershell
-   ollama pull llama3.2
-   ```
-
-7. Iniciá SHARBIS con doble clic en `iniciar_sharbis.bat`.
-
-El instalador descarga el modelo pequeño de reconocimiento de voz en español de Vosk (aproximadamente 39 MB) y las dependencias Python. El modelo está publicado en el catálogo oficial de Vosk: https://alphacephei.com/vosk/models
-
-## Cómo hablarle
-
-- "SHARBIS, ¿qué hora es?"
-- "SHARBIS, abrí YouTube."
-- "SHARBIS, abrí Google."
-- "SHARBIS, buscá en YouTube documentales de la Patagonia."
-- "SHARBIS, explicame qué es una función cuadrática."
-- "SHARBIS, apagáte."
-
-También podés decir solamente "SHARBIS"; cuando responda "Te escucho", pronunciá tu orden.
-
-## Seguridad y límites de esta etapa
-
-- SHARBIS no ejecuta órdenes arbitrarias de PowerShell o CMD.
-- Solo hay acciones explícitas y acotadas para abrir sitios y hacer búsquedas.
-- No controla todavía todo Windows, no administra archivos y no inicia automáticamente con Windows.
-- La detección continua usa reconocimiento de voz local, no un detector acústico dedicado de palabra clave. Por eso puede consumir más CPU y activarse de forma imperfecta en ambientes ruidosos.
-- El audio de su propia voz puede interferir con el micrófono; se pausa la captura mientras responde.
-- La memoria todavía es temporal: se pierde al cerrar el programa.
-
-## Próximas etapas
-
-1. Probar micrófono, activación y voz en tu PC real.
-2. Mejorar el detector de activación y reducir falsos positivos.
-3. Incorporar memoria persistente con controles.
-4. Añadir herramientas de Windows con permisos y confirmación.
-5. Crear una interfaz visual de escritorio.
-
-## Tecnologías
-
-- Python
-- Vosk (reconocimiento de voz offline)
-- SoundDevice (captura de micrófono)
-- pyttsx3 (síntesis de voz local)
-- Ollama (modelo conversacional local)
+SHARBIS no ejecuta código arbitrario, no solicita claves de API y no almacena credenciales. Las órdenes de esta fase se limitan a acciones web explícitas.
