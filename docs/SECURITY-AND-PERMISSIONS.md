@@ -31,3 +31,8 @@
 ## GitHub Actions
 
 El workflow de validación usa contents: read. No necesita permisos de escritura para validar archivos.
+
+
+## Backend remoto
+
+Las rutas de servidor exigen un token privado, restringen CORS al origen de GitHub Pages y aplican límites básicos de frecuencia. Las claves de proveedores viven solo en variables de entorno del backend. El navegador recibe únicamente audio o texto y metadatos de estado. El historial no se persiste en servidor; OpenAI Responses se invoca con `store: false`.
