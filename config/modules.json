@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "assistant": "SHARBIS",
+  "environment": "browser-online",
+  "modules": [
+    {
+      "id": "conversation",
+      "name": "Conversación y diálogo",
+      "status": "active",
+      "description": "Entrada por texto y enrutamiento de intenciones; IA general pendiente."
+    },
+    {
+      "id": "wake_word",
+      "name": "Activación por nombre",
+      "status": "active-with-browser-limitations",
+      "description": "Detecta variantes de SHARBIS con reconocimiento de voz mientras la página está activa."
+    },
+    {
+      "id": "speech_input",
+      "name": "Reconocimiento de voz",
+      "status": "browser-dependent",
+      "description": "Web Speech API; requiere permiso explícito del micrófono."
+    },
+    {
+      "id": "speech_output",
+      "name": "Voz de salida",
+      "status": "browser-fallback",
+      "provider": "elevenlabs",
+      "providerStatus": "pending-secure-backend",
+      "description": "ElevenLabs será proveedor preferido cuando exista backend seguro; hasta entonces se usa la voz del navegador."
+    },
+    {
+      "id": "web_search",
+      "name": "Investigación web",
+      "status": "basic",
+      "description": "Apertura de búsquedas y consulta acotada a Wikipedia."
+    },
+    {
+      "id": "source_registry",
+      "name": "Registro de fuentes",
+      "status": "configured",
+      "description": "Catálogo de fuentes por categoría, con enlaces directos."
+    },
+    {
+      "id": "memory",
+      "name": "Memoria persistente",
+      "status": "disabled",
+      "description": "No almacenar conversaciones ni datos personales en esta fase."
+    },
+    {
+      "id": "desktop_control",
+      "name": "Control del PC",
+      "status": "planned",
+      "description": "Requiere agente local, permisos por acción y confirmación."
+    },
+    {
+      "id": "integrations",
+      "name": "Complementos externos",
+      "status": "planned",
+      "description": "Integraciones activables una por una, con credenciales en backend."
+    }
+  ],
+  "permissions": {
+    "microphone": "ask-on-user-action",
+    "speechOutput": "user-toggle",
+    "openExternalLinks": "user-command",
+    "persistentMemory": "disabled",
+    "localFiles": "denied",
+    "systemCommands": "denied",
+    "payments": "denied",
+    "accountChanges": "denied",
+    "apiKeysInBrowser": "forbidden"
+  }
+}
