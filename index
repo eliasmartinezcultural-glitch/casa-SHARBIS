@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharbis</title>
+<style>
+:root{color-scheme:light dark}
+body{font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:16px}
+button,input{font:inherit;padding:12px;border-radius:8px;border:1px solid #888}
+#mic{width:100%;font-size:1.3rem}
+.fila{display:flex;gap:8px;margin-top:8px}
+input{flex:1;min-width:0}
+#chat p{padding:8px 0;border-bottom:1px solid #8884;margin:0}
+</style>
+</head>
+<body>
+<h1>Sharbis</h1>
+<button id="mic">🎤 Hablar</button>
+<div class="fila"><input id="texto" placeholder="O escribí acá"><button id="enviar">Enviar</button></div>
+<div id="chat"></div>
+<script>
+const $ = id => document.getElementById(id);
+
+function mostrar(quien, texto, enlace) {
+  const p = document.createElement("p");
+  p.textContent = quien + ": " + texto + " ";
+  if (enlace) {
+    const a = document.createElement("a");
+    a.href = enlace; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Abrir";
+    p.append(a);
+  }
+  $("chat").prepend(p);
+}
+
+function decir(texto, enlace) {
+  mostrar("Sharbis", texto, enlace);
+  speechSynthesis.cancel();
+  const voz = new SpeechSynthesisUtterance(texto);
+  voz.lang = "es-AR";
+  speechSynthesis.speak(voz);
+}
+
+async function responder(orden) {
+  mostrar("Vos", orden);
+  const o = orden.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f¿?¡!.]/g, "").trim();
+  if (o.includes("que hora"))
+    return decir("Son las " + new Date().toLocaleTimeString("es-AR", {hour: "2-digit", minute: "2-digit"}));
+  if (o.includes("que dia") || o.includes("fecha"))
+    return decir("Hoy es " + new Date().toLocaleDateString("es-AR", {weekday: "long", day: "numeric", month: "long"}));
+  if (o.includes("youtube")) return decir("Acá tenés YouTube", "https://youtube.com");
+  if (o.includes("google")) return decir("Acá tenés Google", "https://google.com");
+  if (o.includes("hola")) return decir("Hola, soy Sharbis. ¿En qué te ayudo?");
+
+  const tema = o.replace(/^(sharbis )?(quien es|quien fue|que es|busca|buscar)\s+/, "");
+  try {
+    const url = "https://es.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=1&prop=extracts&exintro&explaintext&exsentences=2&format=json&origin=*&gsrsearch=" + encodeURIComponent(tema);
+    const datos = await (await fetch(url)).json();
+    const pagina = Object.values(datos.query?.pages || {})[0];
+    if (!pagina?.extract) return decir("No encontré nada sobre eso.");
+    decir("Según Wikipedia: " + pagina.extract);
+  } catch {
+    decir("No pude conectarme. Revisá internet.");
+  }
+}
+
+function enviar() {
+  const t = $("texto").value.trim();
+  if (t) responder(t);
+  $("texto").value = "";
+}
+$("enviar").onclick = enviar;
+$("texto").onkeydown = e => { if (e.key === "Enter") enviar(); };
+
+const Reconocedor = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Reconocedor) {
+  const rec = new Reconocedor();
+  rec.lang = "es-AR";
+  rec.onresult = e => responder(e.results[0][0].transcript);
+  rec.onend = () => $("mic").textContent = "🎤 Hablar";
+  rec.onerror = e => mostrar("Sharbis", "Problema con el micrófono (" + e.error + ")");
+  $("mic").onclick = () => {
+    speechSynthesis.cancel();
+    try { rec.start(); $("mic").textContent = "Escuchando..."; } catch {}
+  };
+} else {
+  $("mic").disabled = true;
+  $("mic").textContent = "Voz no disponible: usá Chrome o Edge";
+}
+</script>
+</body>
+</html>
