@@ -2,34 +2,50 @@
 
 SHARBIS se desarrolla por etapas. La fase online funciona desde un navegador moderno y no requiere instalar Python, Ollama ni programas adicionales.
 
-## Fase online (GitHub Pages)
+## Estado real de la fase online
 
 - Interfaz web adaptable a PC y móvil.
-- Reconocimiento de voz del navegador (Chrome/Edge compatibles), con activación por nombre «Sharbis» mientras la escucha está activa.
-- Respuesta hablada mediante las voces que el navegador/sistema tenga disponibles.
-- Selector de voz en español cuando existe, control de velocidad y opción para silenciar.
-- Órdenes para abrir YouTube, Google y ChatGPT.
-- Búsquedas en Google y YouTube.
-- Consultas breves a Wikipedia.
-- Hora y fecha local.
-- Estado de micrófono, conversación visual y accesos rápidos.
+- Reconocimiento de voz del navegador (Chrome/Edge compatibles), con activación por nombre mientras la página está activa.
+- Voz de salida nativa del navegador como alternativa temporal.
+- Registro visible de módulos, fuentes y permisos.
+- Diálogos e intenciones documentados en config/dialogues.json.
+- Catálogo de fuentes documentado en config/sources.json.
+- Política de permisos en config/modules.json y docs/SECURITY-AND-PERMISSIONS.md.
+- Órdenes web básicas, búsquedas, Wikipedia, hora y fecha.
 
-### Limitaciones honestas de la fase online
+## ElevenLabs
 
-- El reconocimiento de voz web depende del navegador y puede enviar audio al servicio de reconocimiento del proveedor del navegador. No se debe asumir que es procesamiento privado o totalmente local.
-- La pestaña debe permanecer abierta y activa; el navegador puede suspender la escucha. No equivale a un servicio de escucha permanente de Windows.
-- Las voces disponibles dependen del navegador y del sistema operativo.
-- No hay todavía un modelo de IA conectado a esta página. Las consultas generales se derivan a una búsqueda web; abrir ChatGPT no conecta automáticamente esta aplicación con una cuenta de ChatGPT.
-- No puede abrir programas locales, controlar archivos ni ejecutar acciones del sistema desde una página web.
+ElevenLabs es el proveedor preferido definido para voz de salida, pero todavía NO está conectado. Hace falta un backend HTTPS con secreto privado. La clave API nunca se coloca en GitHub Pages, JavaScript, HTML ni archivos públicos. Ver docs/ELEVENLABS-INTEGRATION.md.
+
+## Fuentes y calidad de información
+
+SHARBIS diferencia fuentes primarias, secundarias y agregadores. El registro inicial es una lista de accesos, no una conexión automática ni una verificación en tiempo real. Para responder con rigor, cada búsqueda futura debe recuperar la página original, registrar fecha y enlazar evidencia.
+
+## Permisos y seguridad
+
+- Micrófono: permiso del navegador por acción del usuario.
+- Sitios externos: se abren por órdenes explícitas.
+- Memoria persistente: desactivada.
+- Archivos locales y comandos de Windows: no accesibles desde GitHub Pages.
+- Claves API: prohibidas en el cliente y en el repositorio.
+- Acciones sensibles futuras: requerirán confirmación individual.
+
+## Limitaciones
+
+- El reconocimiento de voz web puede enviar audio al proveedor del navegador; no debe considerarse procesamiento local ni escucha privada permanente.
+- La pestaña debe permanecer abierta y el navegador puede suspender la escucha.
+- No hay todavía un modelo de IA conversacional conectado.
+- Abrir ChatGPT no integra automáticamente esta web con una cuenta.
+- Los enlaces del registro de fuentes no implican que SHARBIS los consulte automáticamente.
 
 ## Publicación
 
-GitHub Pages debe publicar desde la raíz de la rama `main`. El punto de entrada es `index.html`.
+GitHub Pages debe publicar desde la raíz de main. Punto de entrada: index.html.
 
-## Fase de escritorio (posterior)
+## Próximas etapas
 
-Se conservan los archivos Python como base de trabajo para una futura versión local con Vosk, Ollama y control autorizado del equipo. No necesitás instalarlos para probar la fase online.
-
-## Seguridad
-
-SHARBIS no ejecuta código arbitrario, no solicita claves de API y no almacena credenciales. Las órdenes de esta fase se limitan a acciones web explícitas.
+1. Backend seguro y voz ElevenLabs.
+2. Motor conversacional con proveedor elegido y límites de costo.
+3. Investigación web con citas y verificación de actualidad.
+4. Memoria opcional, transparente y controlable.
+5. Agente de escritorio con permisos granulares y confirmaciones.
