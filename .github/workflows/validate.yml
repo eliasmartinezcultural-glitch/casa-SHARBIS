@@ -31,7 +31,7 @@ jobs:
           node --test tests/security.test.js
       - name: Validate configuration JSON
         run: |
-          node -e "for (const f of ['config/modules.json','config/sources.json','config/dialogues.json','config/integrations.json','vercel.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
+          node -e "for (const f of ['config/modules.json','config/sources.json','config/dialogues.json','config/integrations.json','vercel.json','package.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
       - name: Check required web files
         run: |
           test -s index.html
@@ -50,6 +50,7 @@ jobs:
           test -s config/integrations.json
           test -s lib/server-security.js
           test -s vercel.json
+          test -s package.json
           test -s tests/security.test.js
       - name: Check public files for obvious API key assignments
         run: |
