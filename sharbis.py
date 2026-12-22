@@ -56,7 +56,7 @@ class Sharbis:
         voces = self.engine.getProperty("voices")
         for voz in voces:
             nombre = normalizar(f"{voz.name} {voz.id}")
-            if "spanish" in nombre or "espanol" in nombre or "sabina" in nombre":
+            if "spanish" in nombre or "espanol" in nombre or "sabina" in nombre:
                 self.engine.setProperty("voice", voz.id)
                 break
         self.engine.setProperty("rate", 180)
