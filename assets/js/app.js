@@ -78,7 +78,7 @@ async function handleCommand(raw,fromVoice=false){
     try{const result=await wikipedia(lookup);if(result){reply("Según Wikipedia: "+result.text,result.url);}else{reply("No encontré una entrada clara. Puedo abrir una búsqueda web para ampliar.");openUrl("https://www.google.com/search?q="+encodeURIComponent(lookup));}}catch{reply("No pude consultar Wikipedia ahora. Te abro una búsqueda web.");openUrl("https://www.google.com/search?q="+encodeURIComponent(lookup));}return;
   }
   if(q.includes("clima")||q.includes("tiempo")){
-    const match=q.match(/(?:en|de)\\s+(.+)$/);
+    const match=q.match(/(?:en|de)\s+(.+)$/);
     const location=match?match[1].trim():"San Patricio del Chañar";
     const cfg=getBackendConfig();
     if(cfg.url&&cfg.token){
