@@ -31,6 +31,8 @@ async function handleCommand(raw,fromVoice=false){
   addMessage("Vos",raw);
   const q=normalize(raw).replace(/^sharbis\s*/,"").trim();
   if(!q){reply("Te escucho. ¿Qué necesitás?");return;}
+  if(q==="fuentes"||q==="que fuentes usas"||q==="mostrame las fuentes"){reply("Tengo un registro inicial de fuentes oficiales, científicas, meteorológicas y de referencia. Te lo muestro en el panel de conocimiento.");$("sourceRegistry").scrollIntoView({behavior:"smooth",block:"center"});return;}
+  if(q==="permisos"||q==="que permisos tenes"||q==="privacidad"){reply("El micrófono requiere tu permiso. No tengo acceso a archivos ni comandos de tu PC desde esta página. La memoria está desactivada y ElevenLabs todavía espera una conexión segura.");$("settingsPanel").hidden=false;$("settingsPanel").scrollIntoView({behavior:"smooth",block:"center"});return;}
   if(/^(hola|buen dia|buenas tardes|buenas noches)$/.test(q)){reply("Hola. Estoy conectado y listo para ayudarte.");return;}
   if(q.includes("que hora")){reply("Son las "+new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}));return;}
   if(q.includes("fecha")||q.includes("que dia")){reply("Hoy es "+new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}));return;}
@@ -100,3 +102,45 @@ if("speechSynthesis"in window){populateVoices();window.speechSynthesis.onvoicesc
 const recognitionSupported=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
 $("voiceService").textContent=recognitionSupported?"Reconocimiento disponible en este navegador":"No compatible: usá Chrome o Edge";
 if(!recognitionSupported)$("voiceIndicator").classList.remove("good");
+
+
+async function loadRegistries(){
+  const [modulesResult,sourcesResult]=await Promise.allSettled([
+    fetch("config/modules.json").then(r=>{if(!r.ok)throw new Error("modules");return r.json();}),
+    fetch("config/sources.json").then(r=>{if(!r.ok)throw new Error("sources");return r.json();})
+  ]);
+  const moduleBox=$("moduleRegistry"),sourceBox=$("sourceRegistry");
+  if(modulesResult.status==="fulfilled"){
+    moduleBox.replaceChildren();
+    modulesResult.value.modules.forEach(item=>{
+      const row=document.createElement("div");row.className="registry-row";
+      const title=document.createElement("b");title.textContent=item.name;
+      const status=document.createElement("span");status.className="registry-status";status.textContent=({active:"ACTIVO","active-with-browser-limitations":"ACTIVO · LIMITADO", "browser-dependent":"DEPENDE DEL NAVEGADOR","browser-fallback":"ALTERNATIVA DEL NAVEGADOR",basic:"BÁSICO",configured:"CONFIGURADO",disabled:"DESACTIVADO",planned:"PLANIFICADO"}[item.status]||item.status.toUpperCase());
+      const desc=document.createElement("p");desc.textContent=item.description;
+      row.append(title,status,desc);moduleBox.append(row);
+    });
+  }else{moduleBox.textContent="No se pudo cargar el registro de módulos.";}
+  if(sourcesResult.status==="fulfilled"){
+    sourceBox.replaceChildren();
+    sourcesResult.value.categories.forEach(category=>{
+      const group=document.createElement("div");group.className="source-group";
+      const heading=document.createElement("b");heading.textContent=category.label;group.append(heading);
+      category.sources.forEach(source=>{
+        const a=document.createElement("a");a.href=source.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=source.name;group.append(a);
+        const note=document.createElement("small");note.textContent=source.trust+" · "+source.use;group.append(note);
+      });sourceBox.append(group);
+    });
+  }else{sourceBox.textContent="No se pudo cargar el registro de fuentes.";}
+}
+async function checkMicrophonePermission(){
+  const target=$("microphonePermission");
+  if(!navigator.permissions||!navigator.permissions.query){target.textContent="Micrófono: el navegador informará el permiso al iniciar la escucha.";return;}
+  try{
+    const permission=await navigator.permissions.query({name:"microphone"});
+    const labels={granted:"Micrófono: permiso concedido por el navegador.",denied:"Micrófono: permiso denegado; habilitalo en la configuración del sitio.",prompt:"Micrófono: todavía no se concedió permiso."};
+    target.textContent=labels[permission.state]||"Micrófono: estado no disponible.";
+    permission.onchange=()=>{target.textContent=labels[permission.state]||"Micrófono: estado no disponible.";};
+  }catch{target.textContent="Micrófono: el permiso se consultará al iniciar la escucha.";}
+}
+loadRegistries();
+checkMicrophonePermission();
