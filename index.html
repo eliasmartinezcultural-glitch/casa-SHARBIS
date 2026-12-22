@@ -9,7 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="manifest" href="manifest.webmanifest">\n  <link rel="stylesheet" href="assets/css/sharbis.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/css/sharbis.css">
 </head>
 <body>
   <div class="shell">
@@ -77,9 +78,14 @@
           <label class="toggle-label"><span><b>Respuesta hablada</b><small>Leer en voz alta las respuestas</small></span><input type="checkbox" id="speechEnabled" checked></label>
           <label class="toggle-label"><span><b>Activación por nombre</b><small>Detectar “Sharbis” durante la escucha</small></span><input type="checkbox" id="wakeEnabled" checked></label>
         </div>
-        <p class="settings-note">Las voces dependen del navegador y del sistema operativo. No se instala ni descarga una voz desde esta página.</p>
+        <p class="settings-note">ElevenLabs será la voz preferida cuando se conecte un backend seguro. Hasta entonces se utiliza la voz del navegador. Nunca ingreses claves API en esta página.</p>
+        <div class="permission-box"><b>Permisos actuales</b><p id="microphonePermission">Micrófono: se solicitará cuando inicies la escucha.</p><p>Archivos y comandos del PC: bloqueados en la versión web.</p><p>Memoria persistente: desactivada.</p><p>Voz ElevenLabs: pendiente de backend seguro y credenciales.</p></div>
       </section>
 
+      <section class="registry-grid" aria-label="Módulos y fuentes de SHARBIS">
+        <div class="panel registry-panel"><div class="panel-heading"><div><span class="section-kicker">ARQUITECTURA</span><h2>Módulos del asistente</h2></div></div><div id="moduleRegistry" class="registry-list"><p class="registry-empty">Cargando módulos...</p></div></div>
+        <div class="panel registry-panel"><div class="panel-heading"><div><span class="section-kicker">CONOCIMIENTO</span><h2>Fuentes habilitadas</h2></div></div><div id="sourceRegistry" class="registry-list"><p class="registry-empty">Cargando fuentes...</p></div></div>
+      </section>
       <section class="commands">
         <div><span class="section-kicker">APRENDÉ A USARLO</span><h2>Probá decirle...</h2></div>
         <div class="command-chips"><button data-command="Sharbis, abrí YouTube">“Abrí YouTube”</button><button data-command="Sharbis, buscá en Google historia de Neuquén">“Buscá en Google...”</button><button data-command="Sharbis, buscá en YouTube documentales de la Patagonia">“Buscá en YouTube...”</button><button data-command="Sharbis, qué es la historia oral">“¿Qué es...?”</button><button data-command="Sharbis, qué hora es">“¿Qué hora es?”</button></div>
@@ -87,6 +93,7 @@
     </main>
     <footer><span>SHARBIS <b>ONLINE</b></span><span>FASE 1 · VOZ, CONVERSACIÓN Y HERRAMIENTAS WEB</span><span>UN PROYECTO EN DESARROLLO</span></footer>
   </div>
-  <script type="module" src="assets/js/app.js"></script>\n  <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./service-worker.js").catch(() => {});</script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./service-worker.js").catch(() => {});</script>
 </body>
 </html>
