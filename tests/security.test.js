@@ -21,3 +21,14 @@ test("CORS accepts only the configured public origin", () => {
   assert.equal(headers["Access-Control-Allow-Origin"], "https://eliasmartinezcultural-glitch.github.io");
   assert.equal(setCors({ headers: { origin: "https://evil.example" } }, res), false);
 });
+
+test("rate limit blocks requests after the configured threshold", () => {
+  const headers = {};
+  const res = { setHeader: (key, value) => { headers[key] = value; } };
+  const req = { headers: { "x-forwarded-for": "198.51.100.77" } };
+  const { allowRequest } = require("../lib/server-security");
+  assert.equal(allowRequest(req, res, "unit-test-limit", 2, 60000), true);
+  assert.equal(allowRequest(req, res, "unit-test-limit", 2, 60000), true);
+  assert.equal(allowRequest(req, res, "unit-test-limit", 2, 60000), false);
+  assert.equal(headers["Retry-After"], "60");
+});
