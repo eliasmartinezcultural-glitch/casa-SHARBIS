@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "policy": "Activar solo integraciones útiles, con permisos mínimos, costos visibles y consentimiento. Una integración catalogada no implica que esté conectada.",
+  "integrations": [
+    {
+      "id": "elevenlabs",
+      "name": "ElevenLabs · voz natural",
+      "category": "voz",
+      "status": "backend-ready-pending-deploy",
+      "purpose": "Convertir las respuestas de SHARBIS en voz natural en español.",
+      "permissions": [
+        "Enviar texto de respuesta a ElevenLabs"
+      ],
+      "credentials": [
+        "ELEVENLABS_API_KEY",
+        "ELEVENLABS_VOICE_ID"
+      ],
+      "cost": "Consume créditos según el plan y el volumen de caracteres.",
+      "risk": "El texto enviado se procesa en el proveedor externo."
+    },
+    {
+      "id": "openai",
+      "name": "OpenAI · cerebro conversacional",
+      "category": "inteligencia",
+      "status": "backend-ready-pending-deploy",
+      "purpose": "Conversación, razonamiento y búsqueda web con citas.",
+      "permissions": [
+        "Enviar el historial reciente de la sesión",
+        "Usar herramienta web_search"
+      ],
+      "credentials": [
+        "OPENAI_API_KEY"
+      ],
+      "cost": "Uso de API facturado por separado de ChatGPT.",
+      "risk": "El proveedor procesa el contenido de las consultas; store:false en la solicitud."
+    },
+    {
+      "id": "wikipedia",
+      "name": "Wikipedia",
+      "category": "conocimiento",
+      "status": "active",
+      "purpose": "Consulta enciclopédica inicial.",
+      "permissions": [
+        "Consultar páginas públicas"
+      ],
+      "credentials": [],
+      "cost": "Sin clave API para la consulta usada.",
+      "risk": "Fuente secundaria; contrastar hechos relevantes."
+    },
+    {
+      "id": "openmeteo",
+      "name": "Open-Meteo · clima",
+      "category": "datos",
+      "status": "backend-ready-pending-deploy",
+      "purpose": "Consultar condiciones actuales y resumen diario por localidad argentina.",
+      "permissions": [
+        "Enviar nombre de localidad a geocodificación",
+        "Consultar pronóstico"
+      ],
+      "credentials": [],
+      "cost": "Acceso gratuito para uso no comercial según sus condiciones.",
+      "risk": "Pronóstico basado en modelos; no sustituye alertas oficiales del SMN."
+    },
+    {
+      "id": "google-search",
+      "name": "Google y YouTube",
+      "category": "busqueda",
+      "status": "active-basic",
+      "purpose": "Abrir búsquedas externas cuando no hay integración de búsqueda disponible.",
+      "permissions": [
+        "Abrir una búsqueda solicitada"
+      ],
+      "credentials": [],
+      "cost": "Sin costo de API; no hay lectura automática de resultados.",
+      "risk": "La búsqueda se realiza en el sitio externo."
+    },
+    {
+      "id": "official-sources",
+      "name": "Fuentes oficiales",
+      "category": "investigacion",
+      "status": "catalog-only",
+      "purpose": "Catálogo de portales oficiales y científicos.",
+      "permissions": [
+        "Abrir fuentes públicas"
+      ],
+      "credentials": [],
+      "cost": "Sin costo por el catálogo.",
+      "risk": "Los enlaces deben verificarse y las fuentes originales deben consultarse."
+    },
+    {
+      "id": "google-workspace",
+      "name": "Google Calendar, Gmail y Drive",
+      "category": "productividad",
+      "status": "requires-oauth-design",
+      "purpose": "Calendario, correo y documentos bajo autorización del titular.",
+      "permissions": [
+        "A definir por servicio y alcance OAuth"
+      ],
+      "credentials": [
+        "OAuth de Google"
+      ],
+      "cost": "Depende del servicio y cuotas.",
+      "risk": "Requiere permisos granulares y confirmación antes de enviar, borrar o compartir."
+    },
+    {
+      "id": "desktop-agent",
+      "name": "Control local de Windows",
+      "category": "sistema",
+      "status": "blocked-until-local-agent",
+      "purpose": "Abrir programas, gestionar archivos y automatizar tareas locales.",
+      "permissions": [
+        "A definir por acción"
+      ],
+      "credentials": [],
+      "cost": "Sin costo de API necesariamente; requiere desarrollo local.",
+      "risk": "Alto impacto potencial; confirmación explícita y registro de acciones."
+    },
+    {
+      "id": "persistent-memory",
+      "name": "Memoria persistente",
+      "category": "memoria",
+      "status": "disabled",
+      "purpose": "Recordar preferencias y proyectos entre sesiones.",
+      "permissions": [
+        "Opt-in explícito y controles de consulta/borrado"
+      ],
+      "credentials": [],
+      "cost": "Depende del almacenamiento.",
+      "risk": "Privacidad; no activar sin diseño de retención y eliminación."
+    }
+  ]
+}
