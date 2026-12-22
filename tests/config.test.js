@@ -35,6 +35,5 @@ test("remote integrations remain pending until a real deployment", () => {
 test("no persistent memory or hidden monitoring is enabled", () => {
   const policy = readJson("config/permissions.json");
   assert.equal(policy.permissions.persistentMemory.status, "disabled");
-  assert.ok(policy.nonexistent === undefined);
   assert.ok(policy.prohibited.some((rule) => rule.includes("micrófono")));
 });
