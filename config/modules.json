@@ -27,7 +27,7 @@
       "status": "serverless-backend-ready",
       "provider": "elevenlabs",
       "providerStatus": "requires-vercel-deployment-and-secrets",
-      "description": "Endpoint seguro de ElevenLabs implementado en api/voice.js; requiere despliegue y credenciales privadas."
+      "description": "Ruta api/voice.js preparada para ElevenLabs; falta despliegue y secretos."
     },
     {
       "id": "web_search",
