@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/sharbis.css">
+  <link rel="manifest" href="manifest.webmanifest">\n  <link rel="stylesheet" href="assets/css/sharbis.css">
 </head>
 <body>
   <div class="shell">
@@ -87,6 +87,6 @@
     </main>
     <footer><span>SHARBIS <b>ONLINE</b></span><span>FASE 1 · VOZ, CONVERSACIÓN Y HERRAMIENTAS WEB</span><span>UN PROYECTO EN DESARROLLO</span></footer>
   </div>
-  <script type="module" src="assets/js/app.js"></script>
+  <script type="module" src="assets/js/app.js"></script>\n  <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./service-worker.js").catch(() => {});</script>
 </body>
 </html>
