@@ -1,29 +1,41 @@
 # Integración de voz ElevenLabs
 
 ## Estado
+La ruta de servidor `api/voice.js` y la conexión de interfaz están implementadas. **La voz todavía no está activa en producción**: falta desplegar el backend, configurar secretos y seleccionar una voz de la cuenta.
 
-ElevenLabs queda definido como proveedor preferido de voz de salida, pero **todavía no está conectado**. La interfaz seguirá usando la voz nativa del navegador como alternativa hasta desplegar un backend seguro y configurar credenciales.
+## Arquitectura
+Navegador SHARBIS → backend HTTPS autenticado → ElevenLabs Text-to-Speech → audio MP3.
 
-## Arquitectura obligatoria
-
-Navegador SHARBIS → endpoint propio HTTPS → ElevenLabs Text-to-Speech → audio de respuesta.
-
-La clave ELEVENLABS_API_KEY debe existir únicamente como secreto del backend. Nunca debe aparecer en assets/js, HTML, archivos JSON públicos, manifest.webmanifest, repositorio ni logs.
+El navegador nunca recibe la API key de ElevenLabs. La documentación oficial exige mantener la clave fuera del código cliente y permite limitar los permisos y cuotas de cada clave.
 
 ## Configuración en ElevenLabs
+1. Entrar en la cuenta de ElevenLabs y elegir una voz en Voice Library o una voz propia autorizada.
+2. Copiar el Voice ID de esa voz.
+3. Crear una API key limitada al endpoint de Text-to-Speech y asignarle una cuota controlada.
+4. No pegar la clave en el chat ni en GitHub.
+5. Guardarla como secreto `ELEVENLABS_API_KEY` en el backend.
+6. Guardar el identificador de voz como `ELEVENLABS_VOICE_ID`.
+7. El modelo por defecto del servidor es `eleven_flash_v2_5`, priorizando baja latencia; puede cambiarse con `ELEVENLABS_MODEL_ID`.
 
-1. Crear una API key desde la cuenta oficial.
-2. Restringir sus permisos a los endpoints de voz necesarios y establecer un límite de créditos/cuota.
-3. No pegar la clave en el chat ni en GitHub como texto de archivo.
-4. Guardarla únicamente en el gestor de secretos del backend cuando ese servicio esté elegido y creado.
-5. Elegir una voz autorizada y guardar su Voice ID como configuración no secreta del backend.
+## Variables de backend
+- `ELEVENLABS_API_KEY`
+- `ELEVENLABS_VOICE_ID`
+- `ELEVENLABS_MODEL_ID` (opcional)
+- `SHARBIS_ACCESS_TOKEN`
+- `SHARBIS_ALLOWED_ORIGIN`
 
-## Lo que falta para activarlo
+## Prueba desde SHARBIS
+Cuando el backend esté desplegado:
+1. Abrir Configuración.
+2. Ingresar la URL HTTPS del backend.
+3. Ingresar el código privado que coincide con `SHARBIS_ACCESS_TOKEN`.
+4. Presionar Conectar y verificar.
+5. Si ElevenLabs figura listo, las respuestas habladas intentarán usar ElevenLabs y volverán a la voz del navegador si el servicio falla.
 
-- Elegir y desplegar backend HTTPS con función de voz.
-- Crear el secreto ELEVENLABS_API_KEY directamente en el panel seguro del proveedor.
-- Definir ELEVENLABS_VOICE_ID y modelo/formato compatibles.
-- Implementar límites de longitud, frecuencia, errores y control de costos.
-- Probar reproducción y fallback en Chrome/Edge.
+## Costos y control
+La generación de audio consume créditos de ElevenLabs. Mantener una cuota limitada en la API key, respetar los límites de texto de la función y revisar el uso desde la cuenta. El endpoint limita la longitud del texto y aplica un límite de frecuencia básico por IP.
 
-No se debe llamar a ElevenLabs directamente desde el navegador con la API key. La documentación oficial prohíbe exponerla en código cliente.
+## Referencias oficiales
+- https://elevenlabs.io/docs/api-reference/authentication
+- https://elevenlabs.io/docs/api-reference/text-to-speech/convert
+- https://elevenlabs.io/docs/eleven-api/guides/how-to/best-practices/security
