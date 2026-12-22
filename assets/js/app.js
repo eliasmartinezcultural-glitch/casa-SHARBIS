@@ -220,7 +220,8 @@ async function loadRegistries(){
         const note=document.createElement("small");note.textContent=source.trust+" · "+source.use;group.append(note);
       });sourceBox.append(group);
     });
-  }else{sourceBox.textContent="No se pudo cargar el registro de fuentes.";}\n  if(integrationResult.status==="fulfilled"){
+  }else{sourceBox.textContent="No se pudo cargar el registro de fuentes.";}
+  if(integrationResult.status==="fulfilled"){
     const box=$("integrationRegistry");box.replaceChildren();
     const labels={"backend-ready-pending-deploy":"BACKEND PREPARADO · PENDIENTE DE DESPLIEGUE","active":"ACTIVO","active-basic":"ACTIVO · BÁSICO","catalog-only":"CATÁLOGO","requires-oauth-design":"REQUIERE OAUTH","blocked-until-local-agent":"BLOQUEADO · AGENTE LOCAL","disabled":"DESACTIVADO"};
     integrationResult.value.integrations.forEach(item=>{
