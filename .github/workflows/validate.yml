@@ -25,6 +25,7 @@ jobs:
           node --check api/chat.js
           node --check api/health.js
           node --check lib/server-security.js
+          node --test tests/security.test.js
       - name: Validate configuration JSON
         run: |
           node -e "for (const f of ['config/modules.json','config/sources.json','config/dialogues.json','vercel.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
