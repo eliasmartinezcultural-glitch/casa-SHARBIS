@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const state = { listening:false, waitingForCommand:false, recognition:null, voices:[], selectedVoice:null, rate:1, speechEnabled:true, wakeEnabled:true, restarting:false };
+const state = { listening:false, waitingForCommand:false, recognition:null, voices:[], selectedVoice:null, rate:1, speechEnabled:true, wakeEnabled:true, restarting:false, speaking:false };
 
 function addMessage(who, text, link=null) {
   const row=document.createElement("article"); row.className="message "+(who==="Vos"?"user":"assistant");
@@ -83,10 +83,10 @@ function startListening(){
     else if(state.waitingForCommand){state.waitingForCommand=false;handleCommand(said,true);}
   }};
   rec.onerror=(event)=>{if(event.error==="not-allowed"||event.error==="service-not-allowed"){setListening(false);reply("El navegador no permitió usar el micrófono. Revisá los permisos del sitio.");}else if(event.error!=="no-speech"&&event.error!=="aborted"){addMessage("SHARBIS","Aviso del reconocimiento de voz: "+event.error);}};
-  rec.onend=()=>{if(state.listening){state.restarting=true;setTimeout(()=>{if(state.listening){try{rec.start();}catch{setListening(false);}}},700);}else{setListening(false);}};
+  rec.onend=()=>{if(state.listening&&!state.speaking){state.restarting=true;setTimeout(()=>{if(state.listening&&!state.speaking){try{rec.start();}catch{setListening(false);}}},500);}else if(!state.listening){setListening(false);}};
   try{rec.start();}catch(e){reply("No pude iniciar el micrófono. Revisá los permisos y volvé a intentar.");}
 }
-function stopListening(){setListening(false);state.waitingForCommand=false;if(state.recognition){state.recognition.onend=null;state.recognition.stop();state.recognition=null;}if("speechSynthesis"in window)window.speechSynthesis.cancel();}
+function stopListening(){setListening(false);state.speaking=false;state.waitingForCommand=false;if(state.recognition){state.recognition.onend=null;state.recognition.stop();state.recognition=null;}if("speechSynthesis"in window)window.speechSynthesis.cancel();}
 $("startButton").addEventListener("click",startListening);$("listenButton").addEventListener("click",()=>state.listening?stopListening():startListening());$("stopButton").addEventListener("click",stopListening);
 $("chatForm").addEventListener("submit",e=>{e.preventDefault();const v=$("chatInput").value.trim();if(v){handleCommand(v);$("chatInput").value="";}});
 $("clearChat").addEventListener("click",()=>{$("messages").innerHTML="";addMessage("SHARBIS","Conversación limpiada. Estoy listo.");});
