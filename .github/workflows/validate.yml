@@ -20,7 +20,8 @@ jobs:
         with:
           node-version: 20
       - name: Check JavaScript syntax
-        run: node --check assets/js/app.js
+        run: |
+          node --check assets/js/app.js
           node --check api/voice.js
           node --check api/chat.js
           node --check api/health.js
@@ -44,6 +45,7 @@ jobs:
           test -s api/health.js
           test -s lib/server-security.js
           test -s vercel.json
+          test -s tests/security.test.js
       - name: Check public files for obvious API key assignments
         run: |
           if grep -RniE 'xi-api-key:|ELEVENLABS_API_KEY[[:space:]]*=' index.html assets config; then
