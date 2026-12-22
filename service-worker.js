@@ -7,7 +7,8 @@ const APP_FILES = [
   "./manifest.webmanifest",
   "./config/modules.json",
   "./config/sources.json",
-  "./config/dialogues.json"
+  "./config/dialogues.json",
+  "./config/integrations.json"
 ];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
