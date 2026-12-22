@@ -26,6 +26,7 @@ jobs:
           node --check api/chat.js
           node --check api/health.js
           node --check api/weather.js
+          node --check api/voices.js
           node --check lib/server-security.js
           node --test tests/security.test.js
       - name: Validate configuration JSON
@@ -45,6 +46,7 @@ jobs:
           test -s api/chat.js
           test -s api/health.js
           test -s api/weather.js
+          test -s api/voices.js
           test -s config/integrations.json
           test -s lib/server-security.js
           test -s vercel.json
