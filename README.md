@@ -39,3 +39,7 @@ GitHub Pages no ejecuta funciones de servidor. Para activar estas rutas hay que 
 
 ## Límites actuales
 La escucha de voz depende del navegador y no es una escucha permanente del sistema operativo. El control de archivos, aplicaciones y comandos locales requiere un agente de escritorio futuro.
+
+## Desarrollo y pruebas
+
+El backend no necesita dependencias externas de Node para sus rutas. Requiere Node.js 20 o superior. Ejecutar `npm test` para pruebas de seguridad y `npm run check` para validar sintaxis.
