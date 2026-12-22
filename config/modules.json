@@ -57,7 +57,13 @@
       "id": "integrations",
       "name": "Complementos externos",
       "status": "partial",
-      "description": "Pasarela protegida para ElevenLabs y OpenAI implementada; otras integraciones requieren evaluación y autorización."
+      "description": "Catálogo de complementos con estados, permisos, credenciales y costos visibles."
+    },
+    {
+      "id": "weather",
+      "name": "Clima y pronóstico",
+      "status": "serverless-backend-ready",
+      "description": "Consulta Open-Meteo por localidad argentina; requiere despliegue del backend."
     }
   ],
   "permissions": {
