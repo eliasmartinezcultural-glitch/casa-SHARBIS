@@ -14,8 +14,8 @@ module.exports = async function handler(req, res) {
   if (!setCors(req, res)) return reject(res, 403, "Origen no autorizado.");
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return reject(res, 405, "Método no permitido.");
-  if (!authorized(req)) return reject(res, 401, "Acceso privado no autorizado.");
   if (!allowRequest(req, res, "weather", 20)) return reject(res, 429, "Límite temporal de consultas meteorológicas alcanzado.");
+  if (!authorized(req)) return reject(res, 401, "Acceso privado no autorizado.");
 
   const location = typeof req.body?.location === "string" ? req.body.location.trim().slice(0, 90) : "";
   if (!location) return reject(res, 400, "Indicá una localidad.");
