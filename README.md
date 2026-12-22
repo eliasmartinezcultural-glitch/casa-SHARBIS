@@ -1,51 +1,39 @@
-# SHARBIS — asistente online y de escritorio
+# SHARBIS — asistente personal online
 
-SHARBIS se desarrolla por etapas. La fase online funciona desde un navegador moderno y no requiere instalar Python, Ollama ni programas adicionales.
+SHARBIS se desarrolla en etapas. La interfaz pública funciona desde un navegador; el backend seguro está preparado como funciones Node.js y requiere despliegue separado.
 
-## Estado real de la fase online
+## Interfaz online
+- Interfaz adaptable a PC y móvil.
+- Reconocimiento de voz del navegador y activación por nombre mientras la página permanece activa.
+- Voz nativa del navegador como alternativa.
+- Catálogo visible de módulos, permisos y fuentes.
+- Acciones web básicas y consulta a Wikipedia.
+- Configuración de backend privado desde la interfaz.
 
-- Interfaz web adaptable a PC y móvil.
-- Reconocimiento de voz del navegador (Chrome/Edge compatibles), con activación por nombre mientras la página está activa.
-- Voz de salida nativa del navegador como alternativa temporal.
-- Registro visible de módulos, fuentes y permisos.
-- Diálogos e intenciones documentados en config/dialogues.json.
-- Catálogo de fuentes documentado en config/sources.json.
-- Política de permisos en config/modules.json y docs/SECURITY-AND-PERMISSIONS.md.
-- Órdenes web básicas, búsquedas, Wikipedia, hora y fecha.
+## Backend implementado (pendiente de despliegue)
+- `api/voice.js`: ElevenLabs Text-to-Speech.
+- `api/chat.js`: OpenAI Responses API con herramienta de búsqueda web.
+- `api/health.js`: comprobación de servicios sin exponer secretos.
+- `lib/server-security.js`: autenticación, CORS de origen único y límites básicos de frecuencia.
+- `vercel.json`: configuración de funciones.
 
-## ElevenLabs
+GitHub Pages no ejecuta funciones de servidor. Para activar estas rutas hay que desplegar el repositorio en un proveedor compatible, como Vercel, y configurar los secretos en el panel del proveedor. La conexión Vercel no está disponible desde esta sesión; por lo tanto, el backend no está activo todavía.
 
-ElevenLabs es el proveedor preferido definido para voz de salida, pero todavía NO está conectado. Hace falta un backend HTTPS con secreto privado. La clave API nunca se coloca en GitHub Pages, JavaScript, HTML ni archivos públicos. Ver docs/ELEVENLABS-INTEGRATION.md.
+## Seguridad
+- Las claves de ElevenLabs y OpenAI solo se leen desde variables de entorno del servidor.
+- La interfaz usa un código de acceso propio, guardado solo en sessionStorage.
+- CORS permite únicamente el origen de GitHub Pages configurado.
+- No se guardan conversaciones en el servidor; las llamadas de OpenAI usan `store: false`.
+- La memoria persistente y el control del sistema operativo siguen desactivados.
+- Los límites de frecuencia en memoria son una protección básica y deben evolucionar a un limitador persistente antes de exponer el servicio a más usuarios.
 
-## Fuentes y calidad de información
+## Documentación
+- `docs/BACKEND-SETUP.md`: despliegue y variables secretas.
+- `docs/ELEVENLABS-INTEGRATION.md`: voz ElevenLabs.
+- `docs/SECURITY-AND-PERMISSIONS.md`: permisos y seguridad.
+- `config/modules.json`: módulos y estado.
+- `config/dialogues.json`: reglas de diálogo.
+- `config/sources.json`: catálogo de fuentes.
 
-SHARBIS diferencia fuentes primarias, secundarias y agregadores. El registro inicial es una lista de accesos, no una conexión automática ni una verificación en tiempo real. Para responder con rigor, cada búsqueda futura debe recuperar la página original, registrar fecha y enlazar evidencia.
-
-## Permisos y seguridad
-
-- Micrófono: permiso del navegador por acción del usuario.
-- Sitios externos: se abren por órdenes explícitas.
-- Memoria persistente: desactivada.
-- Archivos locales y comandos de Windows: no accesibles desde GitHub Pages.
-- Claves API: prohibidas en el cliente y en el repositorio.
-- Acciones sensibles futuras: requerirán confirmación individual.
-
-## Limitaciones
-
-- El reconocimiento de voz web puede enviar audio al proveedor del navegador; no debe considerarse procesamiento local ni escucha privada permanente.
-- La pestaña debe permanecer abierta y el navegador puede suspender la escucha.
-- No hay todavía un modelo de IA conversacional conectado.
-- Abrir ChatGPT no integra automáticamente esta web con una cuenta.
-- Los enlaces del registro de fuentes no implican que SHARBIS los consulte automáticamente.
-
-## Publicación
-
-GitHub Pages debe publicar desde la raíz de main. Punto de entrada: index.html.
-
-## Próximas etapas
-
-1. Backend seguro y voz ElevenLabs.
-2. Motor conversacional con proveedor elegido y límites de costo.
-3. Investigación web con citas y verificación de actualidad.
-4. Memoria opcional, transparente y controlable.
-5. Agente de escritorio con permisos granulares y confirmaciones.
+## Límites actuales
+La escucha de voz depende del navegador y no es una escucha permanente del sistema operativo. El control de archivos, aplicaciones y comandos locales requiere un agente de escritorio futuro.
