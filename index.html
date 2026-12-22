@@ -83,6 +83,8 @@
 <div class="backend-title"><b>Conexión segura SHARBIS</b><small>Backend privado para voz y cerebro conversacional</small></div>
 <label>URL HTTPS del backend<input id="backendUrl" type="url" placeholder="https://tu-proyecto.vercel.app" autocomplete="url"></label>
 <label>Código privado de acceso<input id="backendToken" type="password" placeholder="Tu SHARBIS_ACCESS_TOKEN" autocomplete="off"></label>
+<div class="voice-library-row"><label>Voces disponibles en tu cuenta<select id="elevenVoiceSelect"><option value="">Conectá el backend para consultar tus voces</option></select></label><button type="button" class="secondary-button" id="loadElevenVoices">Consultar voces</button><button type="button" class="secondary-button" id="copyElevenVoice">Copiar Voice ID</button></div>
+<p class="settings-note" id="elevenVoiceStatus">Elegí una voz en español no predeterminada y configurá su Voice ID como secreto ELEVENLABS_VOICE_ID en el backend.</p>
 <div class="backend-actions"><button type="button" class="primary-button" id="connectBackend">Conectar y verificar</button><button type="button" class="secondary-button" id="disconnectBackend">Desconectar</button><span id="backendStatus" role="status">Backend no configurado</span></div>
 <p class="settings-note">El código privado se guarda solo en esta sesión. No ingreses acá tu clave de ElevenLabs ni tu clave de OpenAI.</p>
 </div>
